@@ -52,6 +52,7 @@ WL1 + WL2 strips, rain, RTC             Mosquitto  (TLS 8883, passwords, ACL)   
 * **Timing:** heartbeats every 2 s, cloud watchdog 6 s, downstream failsafe 8 s.
 * **Protocol:** every topic, payload and rule is listed in [`docs/mqtt_protocol.md`](docs/mqtt_protocol.md).
 * **Design reasoning:** see [`docs/architecture.md`](docs/architecture.md), including the design review log.
+* **Team handover, work split and timeline:** [`docs/HANDOVER.md`](docs/HANDOVER.md). Report structure: [`docs/report_outline.md`](docs/report_outline.md).
 
 ## Repository layout
 ```
