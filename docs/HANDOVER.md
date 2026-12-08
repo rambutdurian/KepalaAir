@@ -1,6 +1,6 @@
 # KepalaAir – Handover and Work Split
 
-Last updated: 8 Dec 2026. Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+Last updated: 8 Dec 2026, 10:30 pm. Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
 
 ## 1. Where the project stands
 
@@ -14,8 +14,16 @@ Last updated: 8 Dec 2026. Read this first if you are picking up the project. The
 | Upstream and downstream firmware | **Written, not yet compiled** | Only the C++ detector has been compiled (g++) and checked against the shared vectors |
 | GCP VM deployment | **Not done** | `docs/deployment.md` + `cloud/deploy/setup_vm.sh` are ready |
 | Hardware build, calibration, validation runs | **Not done** | Templates are in `docs/calibration.md` and `docs/test_results.md` |
-| Report | Outline only | `docs/report_outline.md` |
-| Video | Not started | Script is the next deliverable |
+| Report | Outline done; the team report doc has every heading in place (cover with GitHub link, numbered sections 1–9 with all subsections, unnumbered References and Appendices). No body text yet | `docs/report_outline.md` says what goes under each heading |
+| Video | **On hold by team decision** until the hardware works and the report is drafted | Script and shot list will be written then |
+
+## Next actions (in order)
+
+1. **Build both firmware projects** (`pio run` in `firmware/upstream` and `firmware/downstream`) and fix compile errors. Target: 10 Dec.
+2. **Create the GCP VM** with `docs/deployment.md`, then point `tools/simulate.py` at it and check the online dashboard.
+3. Flash both boards and connect them to the VM over TLS. Target: 12 Dec.
+4. In the report doc: refresh the table of contents, then start writing sections 2, 3 and 4 (the design is fixed).
+5. Later: video script and shot list, once items 1–3 work.
 
 **Most urgent risk:** the firmware has never been built. Run `pio run` in `firmware/upstream` and `firmware/downstream` **first**, before buying anything else, and fix any compile errors early.
 
