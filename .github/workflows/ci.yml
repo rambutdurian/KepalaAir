@@ -1,0 +1,31 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: unit tests (alert engine, API, rise-rate vectors)
+        run: cd cloud && python -m pytest -q ../tests
+      - name: firmware detector matches the Python reference
+        run: python tools/check_firmware_detector.py
+
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [upstream, downstream]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install platformio==6.2.0
+      - name: use example secrets for the CI build
+        run: cp firmware/${{ matrix.node }}/include/secrets.example.h firmware/${{ matrix.node }}/include/secrets.h
+      - run: pio run -d firmware/${{ matrix.node }}

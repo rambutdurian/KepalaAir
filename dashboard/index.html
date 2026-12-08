@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KepalaAir – Ranger Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">≋</span> KepalaAir <small>ranger console · site <b id="site">–</b></small></div>
+  <div class="who">
+    <span id="conn" class="pill pill-grey" title="live connection to server">connecting…</span>
+    <span id="user"></span>
+    <button id="btnLogin" class="btn btn-ghost">Ranger login</button>
+    <button id="btnLogout" class="btn btn-ghost hidden">Log out</button>
+  </div>
+</header>
+
+<main>
+  <section id="banner" class="banner banner-grey" aria-live="assertive">
+    <div class="banner-state" id="hazard">–</div>
+    <div class="banner-detail">
+      <div id="reason">waiting for data…</div>
+      <div id="since" class="muted"></div>
+    </div>
+    <div class="banner-actions">
+      <span id="ackBadge" class="pill hidden"></span>
+      <button id="btnAck" class="btn btn-warn hidden">ACKNOWLEDGE</button>
+      <button id="btnClear" class="btn btn-ok hidden">ALL-CLEAR</button>
+    </div>
+  </section>
+  <div id="blockers" class="blockers hidden"></div>
+  <div id="offlineNote" class="offline hidden">⚠ SENSOR OFFLINE – monitoring lost. Do not treat silence as safe.</div>
+
+  <section class="tiles">
+    <div class="tile"><div class="tile-label">Upstream level</div><div class="tile-value" id="tLevel">–</div><div class="tile-sub" id="tBaseline"></div></div>
+    <div class="tile"><div class="tile-label">Rise rate</div><div class="tile-value" id="tRise">–</div><div class="tile-sub">EVACUATE ≥ 1.0 cm/s</div></div>
+    <div class="tile"><div class="tile-label">Rain upstream</div><div class="tile-value" id="tRain">–</div><div class="tile-sub" id="tRainSub"></div></div>
+    <div class="tile"><div class="tile-label">Last lead time</div><div class="tile-value" id="tLead">–</div><div class="tile-sub" id="tLat"></div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head"><h2>Upstream water (last 5 min)</h2><span class="muted" id="chartInfo"></span></div>
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Nodes</h2><button id="btnTest" class="btn btn-ghost btn-sm hidden">Test siren</button></div>
+      <div id="nodes" class="nodes"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Incidents</h2><span class="muted">lead time = siren on → surge reached picnic area</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Started</th><th>Reason</th><th>Latency</th><th>Lead time</th><th>Peak</th><th>Acknowledged</th><th>Cleared</th></tr></thead>
+        <tbody id="incidents"><tr><td colspan="7" class="muted">no incidents yet</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <p class="disclaimer">Educational prototype (CPC357, USM). Not a certified warning system. Real lead time depends on river geometry and must be field-validated.</p>
+</main>
+
+<dialog id="loginDlg">
+  <form method="dialog" id="loginForm">
+    <h2>Ranger login</h2>
+    <label>Username <input name="username" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <div id="loginErr" class="err"></div>
+    <div class="row"><button value="cancel" class="btn btn-ghost" formnovalidate>Cancel</button><button id="loginGo" class="btn btn-ok" value="default">Log in</button></div>
+  </form>
+</dialog>
+
+<dialog id="detailDlg">
+  <div class="card-head"><h2 id="detailTitle">Incident</h2><button class="btn btn-ghost btn-sm" onclick="this.closest('dialog').close()">Close</button></div>
+  <div id="detailFacts" class="facts"></div>
+  <div class="chart-box tall"><canvas id="detailChart"></canvas></div>
+</dialog>
+</body>
+</html>

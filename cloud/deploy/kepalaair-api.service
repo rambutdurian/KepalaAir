@@ -1,0 +1,16 @@
+[Unit]
+Description=KepalaAir Flask API (gunicorn)
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+User=kepalaair
+WorkingDirectory=/opt/kepalaair/cloud
+Environment=KEPALAAIR_ENV_FILE=/opt/kepalaair/.env
+# gthread: each open dashboard (SSE stream) holds one thread, 16 is plenty for a few rangers
+ExecStart=/opt/kepalaair/.venv/bin/gunicorn -k gthread --threads 16 -w 1 -b 127.0.0.1:8000 --timeout 120 kepalaair.api:app
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

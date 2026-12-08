@@ -1,0 +1,101 @@
+#include "ka_mqtt.h"
+
+#include <esp_idf_version.h>
+
+namespace ka {
+
+static const char* kOffline = "{\"state\":\"offline\"}";
+
+bool Mqtt::begin(const MqttConfig& c) {
+  rx_ = xQueueCreate(8, sizeof(MqttMsg));
+  disconnectedAt_ = millis();
+
+  esp_mqtt_client_config_t cfg = {};
+#if ESP_IDF_VERSION_MAJOR >= 5
+  // Arduino-ESP32 3.x (ESP-IDF 5.x): nested config structure
+  cfg.broker.address.uri = c.uri;
+  if (c.caPem) cfg.broker.verification.certificate = c.caPem;
+  cfg.credentials.client_id = c.clientId;
+  cfg.credentials.username = c.username;
+  cfg.credentials.authentication.password = c.password;
+  cfg.session.last_will.topic = c.willTopic;
+  cfg.session.last_will.msg = kOffline;
+  cfg.session.last_will.qos = 1;
+  cfg.session.last_will.retain = 1;
+  cfg.session.keepalive = c.keepaliveS;
+  cfg.network.reconnect_timeout_ms = 2000;
+  cfg.network.timeout_ms = 5000;
+  cfg.buffer.size = 1024;
+#else
+  // Arduino-ESP32 2.x (ESP-IDF 4.4): flat config structure
+  cfg.uri = c.uri;
+  if (c.caPem) cfg.cert_pem = c.caPem;
+  cfg.client_id = c.clientId;
+  cfg.username = c.username;
+  cfg.password = c.password;
+  cfg.lwt_topic = c.willTopic;
+  cfg.lwt_msg = kOffline;
+  cfg.lwt_qos = 1;
+  cfg.lwt_retain = 1;
+  cfg.keepalive = c.keepaliveS;
+  cfg.reconnect_timeout_ms = 2000;
+  cfg.network_timeout_ms = 5000;
+  cfg.buffer_size = 1024;
+#endif
+
+  client_ = esp_mqtt_client_init(&cfg);
+  if (!client_) return false;
+  esp_mqtt_client_register_event(client_, (esp_mqtt_event_id_t)ESP_EVENT_ANY_ID, &Mqtt::onEvent, this);
+  return esp_mqtt_client_start(client_) == ESP_OK;
+}
+
+void Mqtt::onEvent(void* arg, esp_event_base_t, int32_t id, void* data) {
+  Mqtt* self = static_cast<Mqtt*>(arg);
+  auto* ev = static_cast<esp_mqtt_event_handle_t>(data);
+  switch ((esp_mqtt_event_id_t)id) {
+    case MQTT_EVENT_CONNECTED:
+      self->connected_ = true;
+      self->justConnected_ = true;
+      break;
+    case MQTT_EVENT_DISCONNECTED:
+      if (self->connected_) self->disconnectedAt_ = millis();
+      self->connected_ = false;
+      break;
+    case MQTT_EVENT_DATA: {
+      // Our messages are small; ignore fragments of anything larger than the buffer.
+      if (ev->current_data_offset != 0 || ev->total_data_len > ev->data_len) break;
+      MqttMsg m;
+      int tl = min(ev->topic_len, (int)sizeof(m.topic) - 1);
+      int dl = min(ev->data_len, (int)sizeof(m.payload) - 1);
+      memcpy(m.topic, ev->topic, tl);
+      m.topic[tl] = 0;
+      memcpy(m.payload, ev->data, dl);
+      m.payload[dl] = 0;
+      xQueueSend(self->rx_, &m, 0);  // drop if the queue is full rather than block the MQTT task
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+bool Mqtt::publish(const char* topic, const char* payload, int qos, bool retain) {
+  if (!client_) return false;
+  if (qos == 0 && !connected_) return false;  // QoS0 while offline is pointless
+  int id = esp_mqtt_client_enqueue(client_, topic, payload, 0, qos, retain ? 1 : 0, qos > 0);
+  return id >= 0;
+}
+
+bool Mqtt::subscribe(const char* topic, int qos) {
+  return client_ && connected_ && esp_mqtt_client_subscribe(client_, topic, qos) >= 0;
+}
+
+bool Mqtt::poll(MqttMsg& out) { return rx_ && xQueueReceive(rx_, &out, 0) == pdTRUE; }
+
+bool Mqtt::takeJustConnected() {
+  if (!justConnected_) return false;
+  justConnected_ = false;
+  return true;
+}
+
+}  // namespace ka

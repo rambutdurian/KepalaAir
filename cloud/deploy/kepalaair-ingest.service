@@ -1,0 +1,15 @@
+[Unit]
+Description=KepalaAir ingest + alert engine
+After=network-online.target mosquitto.service mongod.service
+Wants=network-online.target
+
+[Service]
+User=kepalaair
+WorkingDirectory=/opt/kepalaair/cloud
+Environment=KEPALAAIR_ENV_FILE=/opt/kepalaair/.env
+ExecStart=/opt/kepalaair/.venv/bin/python -m kepalaair.ingest
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+# KepalaAir topic access control -> /etc/mosquitto/kepalaair.acl
+# Each identity can only touch its own topics. %-patterns are not used so the file is easy to read.
+
+# upstream sensor node
+user upstream
+topic write kepalaair/+/up/#
+
+# downstream warning node
+user downstream
+topic write kepalaair/+/down/#
+topic read kepalaair/+/up/surge
+topic read kepalaair/+/alert
+topic read kepalaair/+/cmd/#
+
+# Python ingest / alert service (the only writer of "alert")
+user ingest
+topic read kepalaair/#
+topic write kepalaair/+/alert
+
+# Flask API (ranger commands only)
+user api
+topic write kepalaair/+/ranger/#
+topic write kepalaair/+/cmd/#

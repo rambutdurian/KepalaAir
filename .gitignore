@@ -1,0 +1,17 @@
+# secrets: never commit
+.env
+firmware/*/include/secrets.h
+cloud/mosquitto/certs/*.key
+cloud/mosquitto/certs/*.srl
+cloud/mosquitto/certs/server.crt
+
+# build / tooling
+.pio/
+.vscode/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.log
+.DS_Store
