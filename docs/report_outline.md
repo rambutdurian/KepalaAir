@@ -67,7 +67,7 @@ A bench-scale prototype on a model river, not a certified warning system.
 
 ### 2.1 Architecture diagram
 
-`docs/img/architecture.png` as a full-width figure.
+`docs/img/architecture.svg` as a full-width figure.
 
 ### 2.2 Layered view (table)
 
@@ -92,7 +92,7 @@ One short paragraph each:
 
 ### 2.5 Alert state machine
 
-`docs/img/alert_state_machine.png`. Explain why hazard, connectivity and acknowledgement are kept separate.
+`docs/img/alert_state_machine.svg`. Explain why hazard, connectivity and acknowledgement are kept separate.
 
 ### 2.6 Design decisions and trade-offs (table)
 
@@ -109,7 +109,7 @@ Summarise the design iteration in 3–4 lines here and put the full review log (
 
 ### 3.1 Component list
 
-The two tables from `docs/hardware.md` §1, with cost (new parts about RM36–40).
+The two tables from `docs/hardware.md` §1, with cost (new parts about RM16–20; both controllers were already owned).
 
 ### 3.2 Sensor justification
 
@@ -123,7 +123,7 @@ This section carries real marks. Explain:
 
 ### 3.3 GPIO tables and wiring diagrams
 
-`wiring_upstream.png`, `wiring_downstream.png`, plus a short ADC1 / Wi-Fi note.
+`breadboard_upstream.svg` and `breadboard_downstream.svg` (main figures), `wiring_upstream.svg` and `wiring_downstream.svg` (schematics), plus a short ADC1 / Wi-Fi note.
 
 ### 3.4 Setup and configuration guide
 

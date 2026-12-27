@@ -73,4 +73,4 @@ Agree on this file before changing either side. Constants live in
 4. **Idempotent by `event_id`.** Duplicate `up/surge` or `down/event` messages (QoS 1 can deliver twice) change nothing.
 5. **Stale surges never start an alarm:** `up/surge` older than 30 s (when both clocks are synced) is ignored.
 6. **Green only when complete and fresh:** the downstream node shows NORMAL only after it has received an `alert` since its last (re)connect, the broker link is up, and `up_online` is true.
-7. **ACK never silences.** It only turns on the blue LED. ALL-CLEAR is accepted only when both nodes are online and the upstream level has been back near baseline for 60 s (checked by the API and again by the ingest service).
+7. **ACK never silences.** It only turns on the status LED. ALL-CLEAR is accepted only when both nodes are online and the upstream level has been back near baseline for 60 s (checked by the API and again by the ingest service).

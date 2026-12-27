@@ -4,7 +4,7 @@
 > Full message formats: [`mqtt_protocol.md`](mqtt_protocol.md). This file lives in the repo as `docs/architecture.md`; the images are in `docs/img/`
 > and are regenerated from `docs/src/diagrams.py`.
 
-![KepalaAir architecture](img/architecture.png)
+![KepalaAir architecture](img/architecture.svg)
 
 ## 1. Design goals
 
@@ -14,7 +14,7 @@
 | G2 | A silent sensor must never look "safe" | Heartbeats + MQTT Last Will on both nodes, a 6 s watchdog in the cloud, and an 8 s local failsafe on the downstream node. Connectivity is tracked separately from the hazard, so a lost link shows **OFFLINE** (never green) without cancelling an active EVACUATE. |
 | G3 | Prove the warning is useful | **Measured lead time** (warning active → surge arrival) is timed entirely on the downstream node's own clock, so there is no clock-sync error. **End-to-end latency** (detection → warning active) uses NTP-synced timestamps. |
 | G4 | Humans stay in the loop | Rangers acknowledge from the dashboard; the acknowledgement travels back to the picnic area. EVACUATE is latched until a ranger issues ALL-CLEAR. |
-| G5 | Cheap and reproducible | Two ESP32-class boards, three RM6 water-level strips, one small GCP VM, all open-source software. |
+| G5 | Cheap and reproducible | Two ESP32-S3 boards (Maker Feather AIoT S3), three RM6 water-level strips, one small GCP VM, all open-source software. |
 
 ## 2. Components
 
@@ -32,11 +32,11 @@ Placed upstream, out of sight of the picnickers.
 * **Reliability:** every message carries `boot_id` (random at each boot) and a sequence number. If Wi-Fi/MQTT is down, telemetry is appended to a LittleFS queue with DS3231 timestamps and flushed in order on reconnect, on the telemetry topic only. Old surges are never replayed on `up/surge`, and `up/surge` carries `ts_detect` so receivers can ignore stale events. The database ignores duplicates by `(node, boot_id, seq)`.
 * **Health:** heartbeat every 2 s with uptime, Wi-Fi RSSI, battery voltage (onboard monitor on GPIO13) and queue length. The MQTT Last Will sets `up/status` to `offline` if the node drops.
 
-### 2.2 Downstream warning node (ESP32 DevKit V1)
+### 2.2 Downstream warning node (second Maker Feather AIoT S3)
 Placed at the picnic area.
 
-* **Outputs:** siren (active buzzer via transistor), red/yellow/green LEDs, SG90 servo flag ("GET OUT OF THE WATER"), onboard blue LED for "ranger acknowledged". The status topic reports what was *commanded* (siren on, flag up); the hardware has no feedback sensor that confirms they physically worked.
-* **Inputs:** WL3 water-level strip at the picnic-area edge. It has two jobs: it timestamps the surge's arrival, and it acts as a **last-resort local trigger**, so if water reaches it while the node is in NORMAL or WATCH, the node goes to EVACUATE on its own with no cloud needed; BTN_TEST (short press: self-test, long press: silence siren locally without clearing the alert); BTN_MANUAL (on-site ranger can raise EVACUATE manually).
+* **Outputs:** siren (active buzzer via transistor), red/yellow/green LEDs, SG90 servo flag ("GET OUT OF THE WATER"), onboard status LED for "ranger acknowledged". The status topic reports what was *commanded* (siren on, flag up); the hardware has no feedback sensor that confirms they physically worked.
+* **Inputs:** WL3 water-level strip at the picnic-area edge. It has two jobs: it timestamps the surge's arrival, and it acts as a **last-resort local trigger**, so if water reaches it while the node is in NORMAL or WATCH, the node goes to EVACUATE on its own with no cloud needed; BTN_TEST, the onboard user button (short press: self-test, long press: silence siren locally without clearing the alert); BTN_MANUAL (on-site ranger can raise EVACUATE manually).
 * **Subscriptions:** `up/surge` (fast path), `alert` (authoritative state, retained so a rebooted node gets the current state instantly), `cmd/test`. It learns about acknowledgement and ALL-CLEAR through the versioned `alert`, so there is a single source of truth.
 * **Reporting:** publishes `down/event` when the warning becomes active (`WARNING_ACTIVE`), when WL3 detects arrival (`ARRIVAL`), and for button presses. Status is retained with a Last Will.
 * **Local failsafe:** if the broker connection is lost for more than 8 s, the node shows the OFFLINE pattern, unless EVACUATE is active, in which case EVACUATE stays. After reconnecting it waits for the retained `alert` before it is allowed to show green.
@@ -92,7 +92,7 @@ Root: `kepalaair/<site>/…` with `<site>` = `demo01` for the prototype. Support
 
 ## 4. Alert logic
 
-![Alert model](img/alert_state_machine.png)
+![Alert model](img/alert_state_machine.svg)
 
 Three things are tracked **independently**, so the dashboard can show, for example, *EVACUATE + upstream OFFLINE + ACKNOWLEDGED* at the same time:
 
@@ -115,7 +115,7 @@ Three things are tracked **independently**, so the dashboard can show, for examp
 | Reconnected | Re-sync the retained `alert` first; green only after a fresh NORMAL |
 
 * **EVACUATE is latched.** It only returns to NORMAL when a ranger presses ALL-CLEAR, after a confirmation dialog, with both nodes online and the upstream level near baseline for ≥ 60 s. Water dropping once is not proof of safety, because a second surge often follows.
-* **ACK** only means "a ranger is responding": the blue LED turns on, and the siren and red LEDs **keep going**.
+* **ACK** only means "a ranger is responding": the status LED turns on, and the siren and red LEDs **keep going**.
 * **Starting thresholds (model scale, calibrate on 20–24 Dec):** `R_WATCH` = 0.2 cm/s, `R_EVAC` = 1.0 cm/s, `L_WATCH` = 3 cm. Also compare slope windows of 0.5 / 1.0 / 1.5 s and median-of-3 vs median-of-5, then pick the fastest setting that rejects splashes.
 * **Calibration and validation are separate.** Fix the thresholds from calibration runs (5 slow pours, 5 surges, 5 splashes, 5 sustained high-water, 5 sensor disconnections). Then **freeze them** and report results on a new set of validation runs. Reporting accuracy on the same runs used to pick the thresholds would make the results look better than they are.
 
@@ -162,7 +162,7 @@ Plain (non-time-series) collections are used, because MongoDB does not allow uni
 2. Partner releases water upstream. Within about 1 s the rise rate crosses `R_EVAC` and WL2 confirms. Upstream publishes `up/surge` (`t_detect`).
 3. Mosquitto relays it to the downstream node, which sets the siren, red LEDs and flag (`t_warning`) while its own water is still calm. In parallel, ingest publishes `alert = EVACUATE` (retained) and the dashboard banner turns red through SSE.
 4. Seconds later the surge reaches WL3, and downstream publishes `ARRIVAL` (`t_arrival`). Ingest computes lead time and the dashboard shows it.
-5. Ranger clicks ACKNOWLEDGE. The API publishes `ranger/ack`, ingest validates it and republishes `alert` with `ack = ACKNOWLEDGED`, and the downstream blue LED turns on; the siren keeps sounding until ALL-CLEAR.
+5. Ranger clicks ACKNOWLEDGE. The API publishes `ranger/ack`, ingest validates it and republishes `alert` with `ack = ACKNOWLEDGED`, and the downstream status LED turns on; the siren keeps sounding until ALL-CLEAR.
 6. After the "area is clear", the ranger clicks ALL-CLEAR and everything returns to NORMAL / green.
 
 ## 9. Security and safety notes for the report
@@ -182,7 +182,7 @@ The first draft was reviewed by the team before coding. Changes made (useful for
 | Hazard and connectivity mixed in one state | Split into hazard / connectivity / acknowledgement |
 | Downstream reboot during evacuation lost the alarm | EVACUATE latch saved in NVS |
 | Cloud outage right before a surge = no warning | WL3 now also triggers EVACUATE locally; failsafe timeout cut from 20 s to 8 s |
-| ACK silenced the siren | ACK only turns on the blue LED |
+| ACK silenced the siren | ACK only turns on the status LED |
 | Unique index on a time-series collection is not supported | Plain collections; dedupe key `(node, boot_id, seq)` |
 | Sequence number resets after reboot | Added `boot_id` |
 | PubSubClient cannot publish QoS 1 | Use esp-mqtt (or another QoS 1-capable client) |

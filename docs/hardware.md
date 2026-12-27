@@ -18,14 +18,14 @@
 ### Downstream warning node
 | Qty | Component | Role | Status |
 |---|---|---|---|
-| 1 | ESP32 DevKit V1 (ESP32-WROOM-32, 30-pin) | Downstream controller | **buy** |
+| 1 | Cytron Maker Feather AIoT S3 (second board) | Downstream controller | owned |
 | 1 | Analog water-level sensor strip | WL3: timestamps surge arrival for the lead-time measurement | **buy** |
 | 1 | Active buzzer | Evacuation siren | owned |
 | 1 | S8050 (or 2N2222) NPN transistor + 1 kΩ resistor | Drives the buzzer from 5 V (louder, protects the GPIO) | **buy** (cents) |
 | 3 | Red, yellow, green LEDs + 3 × 220 Ω | Alert level display | owned |
 | 1 | SG90 micro servo | Raises the "GET OUT OF THE WATER" flag | owned |
 | 1 | 470 µF ≥10 V electrolytic capacitor | Smooths servo current spikes | **buy** (cents) |
-| 2 | Push buttons | BTN_TEST, BTN_MANUAL | owned |
+| 1 | Push button | BTN_MANUAL (BTN_TEST is the onboard user button) | owned |
 | 1 | Second 5 V supply (2nd power-bank output or 4×AA holder) | Servo power | owned |
 | – | Breadboard, jumper wires, multimeter | Prototyping and checks | owned |
 
@@ -50,7 +50,7 @@
 | **DS3231 RTC** | The system depends on timestamps (lead time, offline queue). The RTC keeps accurate time if NTP is unreachable after a power cut. | Powered from 3V3 so its I2C pull-ups stay at 3.3 V. |
 | **Siren + LEDs + servo flag** | Three senses at once: sound (noisy waterfall), colour, and a large physical flag that people can see from the water. The red/yellow/green colours map to the alert levels. | Prototype scale; a real site would use a loud horn and strobe. |
 | **Maker Feather AIoT S3 (upstream)** | The board we own. ESP32-S3 with Wi-Fi and enough ADC1 channels; the onboard RGB LED, buzzer, button and battery monitor save wiring. | ADC2 cannot be used while Wi-Fi is on, so all analog inputs go on ADC1. |
-| **ESP32 DevKit V1 (downstream)** | Cheapest Wi-Fi board with plenty of free GPIO, a 5 V VIN pin for the buzzer, and ADC1 input-only pins for WL3. Using a separate board makes the two sites physically independent, as they are in real life. | Some pins must be avoided (section 3.2). |
+| **Maker Feather AIoT S3 (downstream, second board)** | Already owned, so it adds no cost, and both nodes share one board type, one toolchain and one pinout. It has a 5 V USB pin for the buzzer, a free ADC1 pin for WL3, and an onboard button and status LED that replace external parts. Using a separate board makes the two sites physically independent, as they are in real life. | The USB pin only carries 5 V while USB power is connected, so this node runs from a power bank, not a LiPo cell. The ESP32-S3 PWM timer is limited to 14 bits, which is still about 1.2 µs per step for the servo. |
 
 ## 3. GPIO allocation
 
@@ -76,30 +76,40 @@
 
 \*SPI is not used on this node, so these pins are free for general I/O.
 
-### 3.2 Downstream: ESP32 DevKit V1 (30-pin)
+### 3.2 Downstream: Maker Feather AIoT S3 (second board)
 
-| GPIO | Connected to | Direction | Notes |
-|---|---|---|---|
-| 34 | WL3 signal | Analog in | ADC1_CH6, input-only pin with no internal pull resistors (fine for an analog sensor). Also the local EVACUATE trigger. |
-| 25 | WL3 power | Digital out | HIGH only while sampling |
-| 23 | Red LED via 220 Ω | Out | |
-| 22 | Yellow LED via 220 Ω | Out | |
-| 21 | Green LED via 220 Ω | Out | |
-| 26 | Siren: 1 kΩ → S8050 base | Out | Buzzer + to VIN (5 V), buzzer – to collector, emitter to GND. If your buzzer is a 3-pin module (S/+/–) with its own transistor, connect S straight to GPIO26 and skip the S8050. |
-| 18 | SG90 signal | PWM out | LEDC 50 Hz; 0° = flag down, 90° = flag up |
-| 19 | BTN_TEST to GND | In, INPUT_PULLUP | Short = self-test, long (3 s) = local silence |
-| 33 | BTN_MANUAL to GND | In, INPUT_PULLUP | Manual EVACUATE |
-| 2 | Onboard blue LED | Out | Ranger acknowledged. GPIO2 is a boot-strapping pin; it is safe as an output, but nothing external must pull it HIGH at boot. The onboard LED's colour/pin varies between DevKit clones, so check yours. |
-| VIN | Buzzer + | 5 V | From USB power |
-| GND | Everything + servo supply GND | – | **Common ground with the servo supply** |
+| GPIO | Header label | Connected to | Direction | Notes |
+|---|---|---|---|---|
+| 10 | A0 | WL3 signal (S) | Analog in | ADC1_CH9. Also the local EVACUATE trigger. |
+| 9 | A1 | WL3 power (+) | Digital out | HIGH only while sampling |
+| 15 | TX | Red LED, cathode via 220 Ω to GND | Out | |
+| 16 | RX | Yellow LED, cathode via 220 Ω to GND | Out | |
+| 18 | MI | Green LED, cathode via 220 Ω to GND | Out | |
+| 21 | 21 | Siren: 1 kΩ → S8050 base | Out | Buzzer + to the USB pin (5 V), buzzer – to collector, emitter to GND. If your buzzer is a 3-pin module (S/+/–) with its own transistor, connect S straight to GPIO21 and skip the S8050. |
+| 17 | SCK | SG90 signal | PWM out | LEDC 50 Hz, 14-bit; 0° = flag down, 90° = flag up |
+| 14 | 14 | BTN_MANUAL to GND | In, INPUT_PULLUP | Manual EVACUATE |
+| 3 | – | Onboard user button = BTN_TEST | In | Short = self-test, long (3 s) = local silence |
+| 2 | – | Onboard status LED | Out | Ranger acknowledged. Powered from the VP rail. |
+| 11 | – | VP_EN (onboard) | Out | Driven HIGH at boot so the status LED works |
+| USB | USB | Buzzer + | 5 V | Only live while USB power is connected |
+| GND | GND | Everything + servo supply GND | – | **Common ground with the servo supply.** The board has one GND header pin, so link the two blue rails. |
 
-**Pins avoided and why:** 6–11 (connected to flash); 0, 2, 5, 12, 15 (boot strapping: only 2 is used, as an output, which is safe); ADC2 pins 0, 2, 4, 12–15, 25–27 are not used for **analog** input because ADC2 is unavailable while Wi-Fi is on (25 and 26 are fine as digital outputs); 34–39 are input-only.
+**Pin choices and why:** WL3 is on ADC1 (GPIO1–10) because ADC2 (GPIO11–20) is unreliable while Wi-Fi is on; GPIO14–18 and 21 are only used as digital pins. SPI, UART and I2C are not used on this node, so the pins labelled SCK, MI, TX and RX are free for general I/O (USB serial uses the USB-C port). GPIO0 and GPIO46 are boot-strapping pins and are not wired externally. GPIO3 is only used through its onboard button.
 
 ## 4. Wiring diagrams
 
-![Upstream wiring](img/wiring_upstream.png)
+### Breadboard wiring (use these to build)
+Printable version with a tick-off list: [`wiring_guide.pdf`](wiring_guide.pdf). `docs/src/breadboard.py` generates the pictures and checks every signal wire against the pin numbers in `config.h`.
 
-![Downstream wiring](img/wiring_downstream.png)
+![Upstream breadboard](img/breadboard_upstream.svg)
+
+![Downstream breadboard](img/breadboard_downstream.svg)
+
+### Schematic view
+
+![Upstream wiring](img/wiring_upstream.svg)
+
+![Downstream wiring](img/wiring_downstream.svg)
 
 ## 5. Setup and configuration guide
 
@@ -127,32 +137,47 @@
 4. Do the same for WL3 (only the dry/wet threshold is needed).
 5. Record 5 "slow pour" runs and 5 "surge" runs, plot rise rate, then set `R_WATCH` and `R_EVAC` between the two groups. Keep these plots; they are excellent report evidence of a data-driven threshold choice.
 
-### 5.5 River model tips (for a measurable lead time)
-* Lead time = distance ÷ surge speed. A straight 1 m gutter gives well under a second, so make the water path **long and slow**: a zig-zag channel made of cardboard lined with plastic sheet or cut plastic bottles, at a gentle slope, about 2–3 m long. Or add a small "pool" (a shallow tray) between the nodes that has to fill and overflow before water continues.
-* Release the surge from a 1.5 L bottle with the bottom cut off, or by lifting a "dam" card.
+### 5.5 River and waterfall model
+Print [river_model.pdf](river_model.pdf). It has the drawing with sizes, the pieces to cut, the build steps and an empty test table.
+
+![River model from above](img/river_model.svg)
+
+A 3D file is in [models/river_model.stl](models/river_model.stl) (GitHub can show it in the browser). It is a planning model; the real one has not been built yet.
+
+| Box | Inside (dry) | Outside |
+|---|---|---|
+| Upstream, behind the tank | Maker Feather 1 (runs the detection), DS3231 clock, rain module's circuit board, battery or power bank | WL1 and WL2 on the tank wall; rain plate near the tank, tilted about 30° (not drawn) |
+| Downstream, behind the tray | Maker Feather 2, breadboard with the transistors, power | WL3 in the tray; LEDs, siren, servo flag and buttons on the lid |
+
+Only the sensing strips and the rain plate get wet. Keep both boxes at least 12 cm behind the river and raised, let each wire hang in a low loop before it goes in, and use a battery or power bank near the water, not a mains plug.
+
+* **Tank (upstream):** 105 × 100 mm inside, 120 mm tall, with a 20 × 20 mm outlet 10 mm above the floor. WL1's bottom edge is 5 mm above the floor and WL2's is 35 mm, so the 3 cm offset in `config.h` holds. A surge can reach WL1's pins (about 7 cm of water), so cover WL1's pins and solder with hot glue.
+* **River:** a 640 × 260 mm box with three 80 mm runs, about 1.9 m of water path, leaning 2 cm to the front. The last run is open at the right and falls into the tray.
+* **Picnic tray (downstream):** normal water 16 mm deep. WL3's bottom edge is 21 mm above the tray floor.
+* **Surge:** a 1.5 L bottle with the bottom cut off, upside down, cap off. **Slow pour:** the same bottle with a 5 mm hole in the cap.
+* Expected from the detection code and simple flow formulas (not measured yet): the surge raises the tank to about 7 cm at 2 to 3 cm/s and is detected about 1 s after the cap comes off. The slow pour stays near 0.2 cm/s, so no surge. Replace these with your own measurements.
 * Put the upstream node out of camera view at first, then pan to it; this shows "out of sight" visually.
 
-## 6. Shopping list (target under RM40)
+## 6. Shopping list (about RM16 to RM20)
 
 | Item | Qty | Est. unit price | Est. total | Where |
 |---|---|---|---|---|
-| ESP32 DevKit V1 (ESP32-WROOM-32, 30-pin, CH340/CP2102, USB-C if possible) | 1 | RM18–22 | RM20 | Shopee / Lazada / Cytron / Myduino |
 | Analog water-level sensor strip (the red "Water Level Sensor" with S/+/– pins) | 3 | RM3–6 | RM15 | Myduino lists it at RM5.90; Shopee is often cheaper |
 | S8050 NPN transistor (or 2N2222) | 2 (1 spare) | RM0.20 | RM0.40 | Any electronics shop |
 | 470 µF 16 V electrolytic capacitor | 1 | RM0.50 | RM0.50 | |
 | 1 kΩ resistor (if not in the kit) | 2 | RM0.10 | RM0.20 | |
-| **Subtotal (electronics)** | | | **≈ RM36** | |
+| **Subtotal (electronics)** | | | **≈ RM16** | |
 | Model materials: plastic sheet / food wrap, cardboard, cut 1.5 L bottles, a baking tray for the pool, paper flag, cable ties, hot glue | – | recycled | RM0–4 | Home / kedai RM2 |
-| **Total** | | | **≈ RM36–40** | |
+| **Total** | | | **≈ RM16–20** | |
 
-Prices are estimates checked on 8 Dec 2026; confirm in the shop. If the budget is tight, an **ESP32-C3 Super Mini** (about RM12–15) also works downstream, but the GPIO table above would change, so tell me before buying one.
+Prices are estimates checked on 8 Dec 2026; confirm in the shop. Both controllers are Maker Feather boards the team already owns, so no ESP32 needs to be bought.
 
-**Order today or tomorrow.** Shopee delivery can take 3–7 days, and both nodes should be reading sensors by 13 Dec. Until the parts arrive, you can prototype the downstream firmware in the free **Wokwi** ESP32 simulator, using a potentiometer in place of a water-level strip.
+**Buy these from a physical shop if you can.** With the deadline on 3 Jan, online delivery (3–7 days) may arrive too late for calibration. The three water-level strips matter most. If the buzzer is a 3-pin module, the transistors and 1 kΩ resistors are not needed.
 
 If ADC readings are noisy, add a 100 nF capacitor from each analog signal pin to GND.
 
 ## 7. Hardware cautions checklist
-- [ ] All analog inputs on ADC1 (S3: GPIO1–10; classic ESP32: GPIO32–39).
+- [ ] All analog inputs on ADC1 (ESP32-S3: GPIO1–10).
 - [ ] No sensor output above 3.3 V (checked with a multimeter).
 - [ ] Water-level strips powered only while sampling; electronics end kept dry.
 - [ ] Servo on its own 5 V supply, 470 µF capacitor, **common GND**.

@@ -6,7 +6,7 @@ An upstream node watches how fast the water is rising, not just how high it is. 
 
 The number we measure and report is **lead time**: how many seconds of warning the downstream node gave before the water actually arrived there.
 
-![System architecture](docs/img/architecture.png)
+![System architecture](docs/img/architecture.svg)
 
 ## Contents
 1. [Why it matters (SDG 11)](#why-it-matters-sdg-11)
@@ -60,7 +60,7 @@ kepalaair/
 ├── firmware/
 │   ├── lib/KaCommon/      shared C++: protocol constants, MQTT wrapper (esp-mqtt), time sync
 │   ├── upstream/          ESP32-S3 sensor node (PlatformIO)
-│   └── downstream/        ESP32 warning node (PlatformIO)
+│   └── downstream/        ESP32-S3 warning node (PlatformIO)
 ├── cloud/
 │   ├── kepalaair/         Python package: config, protocol, riserate, hazard engine, store, ingest, api
 │   ├── mosquitto/         broker config, ACL, certificate and password scripts
@@ -73,11 +73,17 @@ kepalaair/
 ```
 
 ## Hardware
-Full GPIO tables, wiring diagrams, component justification and the shopping list (about RM36 to RM40 of new parts) are in [`docs/hardware.md`](docs/hardware.md).
+Full GPIO tables, wiring diagrams, component justification and the shopping list (about RM16 to RM20 of new parts) are in [`docs/hardware.md`](docs/hardware.md).
 
 | Upstream wiring | Downstream wiring |
 |---|---|
-| ![Upstream](docs/img/wiring_upstream.png) | ![Downstream](docs/img/wiring_downstream.png) |
+| ![Upstream](docs/img/breadboard_upstream.svg) | ![Downstream](docs/img/breadboard_downstream.svg) |
+
+Both nodes use a Cytron Maker Feather AIoT S3. A printable version with a wire-by-wire checklist is in [`docs/wiring_guide.pdf`](docs/wiring_guide.pdf).
+
+The bench river model (tank, zigzag river, waterfall and picnic tray) has a printable plan with sizes and an empty test table in [`docs/river_model.pdf`](docs/river_model.pdf). It is designed but not built yet.
+
+![River model](docs/img/river_model.svg)
 
 ## Quick start without hardware
 You can run the whole cloud side and a simulated pair of nodes on one laptop.

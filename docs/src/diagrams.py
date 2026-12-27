@@ -62,13 +62,13 @@ def architecture():
     box(ax, 0.3, 0.3, 5.0, 4.9, "", fill=C["light"], color=C["down"], lw=1.2)
     ax.text(0.5, 5.0, "DOWNSTREAM PICNIC AREA (people here)", fontsize=10, color=C["down"], fontweight="bold")
     box(ax, 0.6, 0.55, 4.4, 4.2, "Downstream warning node", [
-        "ESP32 DevKit V1 (ESP32-WROOM-32)",
+        "Second Cytron Maker Feather AIoT S3",
         "• Active buzzer siren (via transistor)",
         "• Red / yellow / green alert LEDs",
         "• SG90 servo evacuation flag",
         "• WL3 arrival probe (surge timestamp)",
         "• Test button + manual-alarm button",
-        "• Blue LED = ranger acknowledged",
+        "• Status LED = ranger acknowledged",
         "Failsafe: broker lost >8 s → OFFLINE; WL3",
         "  high water → local EVACUATE (no cloud)"], color=C["down"], fs=9)
 
@@ -231,34 +231,31 @@ def wiring_upstream():
 def wiring_downstream():
     fig, ax = plt.subplots(figsize=(15, 10))
     ax.set_xlim(0, 15); ax.set_ylim(0, 10); ax.axis("off")
-    ax.text(7.5, 9.75, "Downstream node wiring – ESP32 DevKit V1 (30-pin)", ha="center", fontsize=15, fontweight="bold")
-    left = ["GPIO34 (ADC1, in)", "GPIO25", "GPIO19 (btn)", "GPIO33 (btn)", "GND", "VIN (5V)"]
-    right = ["GPIO23", "GPIO22", "GPIO21", "GPIO26", "GPIO18 (PWM)", "GND ", "GPIO2 blue LED [on]"]
-    P = board(ax, 5.6, 2.6, 3.4, 6.4, "ESP32 DevKit V1", left, right, C["down"])
+    ax.text(7.5, 9.75, "Downstream node wiring – second Maker Feather AIoT S3", ha="center", fontsize=15, fontweight="bold")
+    left = ["GPIO10 (A0, ADC1)", "GPIO9 (A1)", "GPIO14 (btn)", "GND", "USB (5V)", "GPIO3 button [on]"]
+    right = ["GPIO15 (TX)", "GPIO16 (RX)", "GPIO18 (MI)", "GPIO21", "GPIO17 (SCK, PWM)", "GND ", "GPIO2 status LED [on]"]
+    P = board(ax, 5.6, 2.6, 3.4, 6.4, "Maker Feather AIoT S3", left, right, C["down"])
 
     wl3 = part(ax, 0.5, 7.0, 2.4, 1.7, "WL3 arrival probe", ("right", ["S", "+", "–"]), C["down"], "at picnic-area edge")
-    btn1 = part(ax, 0.5, 5.2, 2.4, 1.3, "BTN_TEST", ("right", ["1", "2"]), C["down"], "INPUT_PULLUP")
-    btn2 = part(ax, 0.5, 3.5, 2.4, 1.3, "BTN_MANUAL", ("right", ["1", "2"]), C["down"], "INPUT_PULLUP")
+    btn2 = part(ax, 0.5, 4.9, 2.4, 1.3, "BTN_MANUAL", ("right", ["1", "2"]), C["down"], "INPUT_PULLUP")
 
     led = part(ax, 11.2, 6.4, 2.9, 2.5, "Alert LEDs", ("left", ["R (220Ω)", "Y (220Ω)", "G (220Ω)", "cathodes → GND"]), C["down"])
     bz = part(ax, 11.2, 3.75, 2.9, 2.3, "Siren driver", ("left", ["1kΩ → S8050 B", "C → buzzer –", "E → GND", "buzzer + → 5V"]), C["down"], "flyback not needed (active buzzer)")
     sv = part(ax, 11.2, 1.0, 2.9, 2.4, "SG90 flag servo", ("left", ["signal (orange)", "+5V (red)", "GND (brown)"]), C["down"], "own 5 V supply + 470µF cap")
 
-    wire(ax, wl3["S"], P["GPIO34 (ADC1, in)"], C["sig"], 4.2)
-    wire(ax, wl3["+"], P["GPIO25"], C["pwr"], 4.5)
+    wire(ax, wl3["S"], P["GPIO10 (A0, ADC1)"], C["sig"], 4.2)
+    wire(ax, wl3["+"], P["GPIO9 (A1)"], C["pwr"], 4.5)
     wire(ax, wl3["–"], P["GND"], C["gnd"], 3.3)
-    wire(ax, btn1["1"], P["GPIO19 (btn)"], C["sig"], 4.0)
-    wire(ax, btn1["2"], P["GND"], C["gnd"], 3.5)
-    wire(ax, btn2["1"], P["GPIO33 (btn)"], C["sig"], 3.85)
+    wire(ax, btn2["1"], P["GPIO14 (btn)"], C["sig"], 3.85)
     wire(ax, btn2["2"], P["GND"], C["gnd"], 3.65)
 
-    wire(ax, P["GPIO23"], led["R (220Ω)"], C["sig"], 10.0)
-    wire(ax, P["GPIO22"], led["Y (220Ω)"], C["sig"], 10.25)
-    wire(ax, P["GPIO21"], led["G (220Ω)"], C["sig"], 10.5)
+    wire(ax, P["GPIO15 (TX)"], led["R (220Ω)"], C["sig"], 10.0)
+    wire(ax, P["GPIO16 (RX)"], led["Y (220Ω)"], C["sig"], 10.25)
+    wire(ax, P["GPIO18 (MI)"], led["G (220Ω)"], C["sig"], 10.5)
     wire(ax, P["GND "], led["cathodes → GND"], C["gnd"], 10.75)
-    wire(ax, P["GPIO26"], bz["1kΩ → S8050 B"], C["sig"], 9.8)
+    wire(ax, P["GPIO21"], bz["1kΩ → S8050 B"], C["sig"], 9.8)
     wire(ax, P["GND "], bz["E → GND"], C["gnd"], 10.9)
-    wire(ax, P["GPIO18 (PWM)"], sv["signal (orange)"], C["sig"], 9.6)
+    wire(ax, P["GPIO17 (SCK, PWM)"], sv["signal (orange)"], C["sig"], 9.6)
 
     # separate servo supply
     ax.add_patch(FancyBboxPatch((6.0, 0.3), 3.6, 1.35, boxstyle="round,pad=0.02", ec=C["pwr"], fc="#FFF5F5", lw=1.5))
@@ -268,11 +265,12 @@ def wiring_downstream():
     wire(ax, (9.6, 0.65), sv["GND (brown)"], C["gnd"], 10.4)
     ax.plot([6.0, 5.0, 5.0, P["GND"][0]], [0.65, 0.65, P["GND"][1], P["GND"][1]], color=C["gnd"], lw=1.6, ls="--")
     ax.text(2.6, 0.75, "COMMON GROUND (must)", fontsize=8.5, color=C["gnd"], fontweight="bold")
-    vx, vy = P["VIN (5V)"]
+    vx, vy = P["USB (5V)"]
     bx, by = bz["buzzer + → 5V"]
     ax.plot([vx, 5.3, 5.3, 10.7, 10.7, bx], [vy, vy, 2.35, 2.35, by, by], color=C["pwr"], lw=1.6, zorder=1)
     ax.plot(bx, by, "o", ms=3.5, color=C["pwr"], zorder=5)
-    ax.text(7.3, 2.42, "VIN 5 V (from USB) → buzzer +", fontsize=8.5, color=C["pwr"], ha="center")
+    ax.text(7.3, 2.42, "USB pin 5 V → buzzer +", fontsize=8.5, color=C["pwr"], ha="center")
+    ax.text(0.5, 4.4, "[on] = onboard, no wiring needed.\nTEST button = user button #3.\nGPIO11 (VP_EN) HIGH powers\nthe status LED.", fontsize=8.5, color="#444", va="top")
     legend(ax, 0.6, 2.0 + 0.0)
     save(fig, "wiring_downstream")
 
@@ -303,7 +301,7 @@ def state_machine():
         ax.text(11.6, 6.35 - i * 0.33, t, fontsize=8.3, color="#222")
     ax.add_patch(FancyBboxPatch((11.4, 0.7), 3.3, 2.2, boxstyle="round,pad=0.05,rounding_size=0.2", ec="#2471A3", fc="#EBF5FB", lw=2))
     ax.text(13.05, 2.6, "ACKNOWLEDGEMENT", ha="center", fontsize=10, fontweight="bold", color="#2471A3")
-    for i, t in enumerate(["PENDING / ACKNOWLEDGED", "per incident (event_id)", "ACK → blue LED on only;", "never silences the siren"]):
+    for i, t in enumerate(["PENDING / ACKNOWLEDGED", "per incident (event_id)", "ACK → status LED on only;", "never silences the siren"]):
         ax.text(11.6, 2.2 - i * 0.33, t, fontsize=8.3, color="#222")
     ax.text(0.6, 2.4, "Rules", fontsize=10, fontweight="bold")
     rules = ["• Only a newer, versioned 'alert' message can change state; a stale retained NORMAL never clears an EVACUATE.",
