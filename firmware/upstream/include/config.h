@@ -16,7 +16,8 @@
 #define PIN_RGB       46   // onboard RGB LED
 #define PIN_BUZZER    12   // onboard buzzer (has a mute switch)
 #define PIN_BUTTON    3    // onboard user button (active LOW)
-#define PIN_VBAT      13   // onboard battery voltage monitor (divider 1:2 on this board, check)
+#define PIN_VBAT      13   // onboard supply monitor: reads VIN = USB or battery, whichever is higher
+#define VBAT_DIVIDER  0.6f // V_ADC = 0.6 x VIN (Cytron datasheet, table 1)
 
 // ---------------------------------------------------------------- sampling
 #define SAMPLE_PERIOD_MS   100   // 10 Hz

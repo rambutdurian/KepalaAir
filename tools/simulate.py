@@ -218,7 +218,7 @@ class Downstream(Node):
                 else:
                     self.latched_event = msg["event_id"]   # converge on the cloud's incident id
                 if self.ack == P.ACK_DONE:
-                    print("[down] blue LED ON: ranger acknowledged (siren keeps going)")
+                    print("[down] status LED ON: ranger acknowledged (siren keeps going)")
             elif self.latched_event and msg.get("cleared_event_id") == self.latched_event:
                 print("[down] ALL-CLEAR received: siren OFF, flag DOWN")
                 self.latched_event = None

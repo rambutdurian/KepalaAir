@@ -293,7 +293,7 @@ void loop() {
   if (now - lastHb >= HEARTBEAT_MS) {
     lastHb = now;
     char buf[300];
-    float vbat = analogReadMilliVolts(PIN_VBAT) * 2 / 1000.0f;
+    float vbat = analogReadMilliVolts(PIN_VBAT) / VBAT_DIVIDER / 1000.0f;
     snprintf(buf, sizeof buf,
              "{\"boot_id\":\"%s\",\"seq\":%lu,\"ts\":%lld,\"uptime_s\":%lu,\"rssi\":%d,\"batt_v\":%.2f,"
              "\"queued\":%d,\"sensor_fault\":%s%s%s,\"rtc_ok\":%s,\"ts_synced\":%s}",

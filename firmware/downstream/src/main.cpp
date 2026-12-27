@@ -1,4 +1,4 @@
-// KepalaAir DOWNSTREAM warning node (ESP32 DevKit V1)
+// KepalaAir DOWNSTREAM warning node (second Cytron Maker Feather AIoT S3)
 //
 // Acts on whichever arrives first:
 //   * kepalaair/<site>/up/surge  (fast path, straight from the upstream node via the broker)
@@ -19,12 +19,13 @@
 #include "ka_time.h"
 #include "secrets.h"
 
+#define SERVO_BITS 14  // the ESP32-S3 LEDC timer supports 14 bits at most
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-#define SERVO_ATTACH() ledcAttach(PIN_SERVO, 50, 16)
+#define SERVO_ATTACH() ledcAttach(PIN_SERVO, 50, SERVO_BITS)
 #define SERVO_WRITE(duty) ledcWrite(PIN_SERVO, duty)
 #else
 #define SERVO_CH 2
-#define SERVO_ATTACH() (ledcSetup(SERVO_CH, 50, 16), ledcAttachPin(PIN_SERVO, SERVO_CH))
+#define SERVO_ATTACH() (ledcSetup(SERVO_CH, 50, SERVO_BITS), ledcAttachPin(PIN_SERVO, SERVO_CH))
 #define SERVO_WRITE(duty) ledcWrite(SERVO_CH, duty)
 #endif
 
@@ -235,7 +236,7 @@ static void setServo(bool up) {
   if (last == (int)up) return;
   last = up;
   uint32_t us = up ? SERVO_UP_US : SERVO_DOWN_US;
-  SERVO_WRITE((uint32_t)(us * 65535UL / 20000UL));
+  SERVO_WRITE((uint32_t)(us * ((1UL << SERVO_BITS) - 1) / 20000UL));
 }
 
 static void drive() {
@@ -291,6 +292,8 @@ void setup() {
     pinMode(p, OUTPUT);
     digitalWrite(p, LOW);
   }
+  pinMode(PIN_VP_EN, OUTPUT);
+  digitalWrite(PIN_VP_EN, HIGH);
   pinMode(PIN_BTN_TEST, INPUT_PULLUP);
   pinMode(PIN_BTN_MANUAL, INPUT_PULLUP);
   analogSetPinAttenuation(PIN_WL3_SIG, ADC_11db);
