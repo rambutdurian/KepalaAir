@@ -137,26 +137,28 @@ Printable version with a tick-off list: [`wiring_guide.pdf`](wiring_guide.pdf). 
 4. Do the same for WL3 (only the dry/wet threshold is needed).
 5. Record 5 "slow pour" runs and 5 "surge" runs, plot rise rate, then set `R_WATCH` and `R_EVAC` between the two groups. Keep these plots; they are excellent report evidence of a data-driven threshold choice.
 
-### 5.5 River and waterfall model
-Print [river_model.pdf](river_model.pdf). It has the drawing with sizes, the pieces to cut, the build steps and an empty test table.
+### 5.5 River model (simple version, use this one)
+Print [simple_model.pdf](simple_model.pdf). It has the drawing, the steps and an empty test table on one page.
 
-![River model from above](img/river_model.svg)
+![Simple river model](img/simple_model.svg)
 
-A 3D file is in [models/river_model.stl](models/river_model.stl) (GitHub can show it in the browser). It is a planning model; the real one has not been built yet.
+A round clear jar on 10 cm of books is the upstream river. Water leaves through one 10 mm hole and falls into a food tray, which is the picnic spot. The small hole holds the water back, so the level climbs fast and there is still time to warn before the tray rises. A 3D file is in [models/simple_model.stl](models/simple_model.stl). It has not been built yet.
 
 | Box | Inside (dry) | Outside |
 |---|---|---|
-| Upstream, behind the tank | Maker Feather 1 (runs the detection), DS3231 clock, rain module's circuit board, battery or power bank | WL1 and WL2 on the tank wall; rain plate near the tank, tilted about 30° (not drawn) |
+| Upstream, behind the jar | Maker Feather 1 (runs the detection), DS3231 clock, rain module's circuit board, battery or power bank | WL1 and WL2 on a ruler in the jar; rain plate near the jar, tilted about 30° (not drawn) |
 | Downstream, behind the tray | Maker Feather 2, breadboard with the transistors, power | WL3 in the tray; LEDs, siren, servo flag and buttons on the lid |
 
-Only the sensing strips and the rain plate get wet. Keep both boxes at least 12 cm behind the river and raised, let each wire hang in a low loop before it goes in, and use a battery or power bank near the water, not a mains plug.
+Only the sensing strips and the rain plate get wet. Keep both boxes behind the model and raised, let each wire hang in a low loop before it goes in, and use a battery or power bank near the water, not a mains plug.
 
-* **Tank (upstream):** 105 × 100 mm inside, 120 mm tall, with a 20 × 20 mm outlet 10 mm above the floor. WL1's bottom edge is 5 mm above the floor and WL2's is 35 mm, so the 3 cm offset in `config.h` holds. A surge can reach WL1's pins (about 7 cm of water), so cover WL1's pins and solder with hot glue.
-* **River:** a 640 × 260 mm box with three 80 mm runs, about 1.9 m of water path, leaning 2 cm to the front. The last run is open at the right and falls into the tray.
-* **Picnic tray (downstream):** normal water 16 mm deep. WL3's bottom edge is 21 mm above the tray floor.
-* **Surge:** a 1.5 L bottle with the bottom cut off, upside down, cap off. **Slow pour:** the same bottle with a 5 mm hole in the cap.
-* Expected from the detection code and simple flow formulas (not measured yet): the surge raises the tank to about 7 cm at 2 to 3 cm/s and is detected about 1 s after the cap comes off. The slow pour stays near 0.2 cm/s, so no surge. Replace these with your own measurements.
+* **Jar (upstream):** 11 to 13 cm wide, about 15 cm tall. The middle of the hole is 15 mm above the inside floor. Fill the jar until it drips from the hole before each test.
+* **Strips:** WL1 and WL2 go on the front and back of one 15 cm ruler that stands in the jar. Bottom edges at 5 mm and 35 mm, so the 3 cm offset in `config.h` holds. Cover the pins and solder with hot glue.
+* **Tray (downstream):** 1 cm of normal water. WL3's bottom edge is 15 mm above the tray floor. A wet sponge where the water lands stops splashes.
+* **Surge:** 600 mL from a jug in about 2 s. **Slow pour:** 200 mL over 10 to 15 s.
+* Expected from the detection code and simple flow formulas (not measured yet): the surge lifts the jar water to about 6 cm, is detected about 1 s after pouring starts, and wets WL3 about 6 to 7 s after that. The slow pour stays below 0.3 cm/s, so no surge. Replace these with your own measurements.
 * Put the upstream node out of camera view at first, then pan to it; this shows "out of sight" visually.
+
+The earlier zigzag river ([river_model.pdf](river_model.pdf)) is optional and takes much longer to build. Skip it unless there is spare time.
 
 ## 6. Shopping list (about RM16 to RM20)
 
@@ -167,7 +169,7 @@ Only the sensing strips and the rain plate get wet. Keep both boxes at least 12 
 | 470 µF 16 V electrolytic capacitor | 1 | RM0.50 | RM0.50 | |
 | 1 kΩ resistor (if not in the kit) | 2 | RM0.10 | RM0.20 | |
 | **Subtotal (electronics)** | | | **≈ RM16** | |
-| Model materials: plastic sheet / food wrap, cardboard, cut 1.5 L bottles, a baking tray for the pool, paper flag, cable ties, hot glue | – | recycled | RM0–4 | Home / kedai RM2 |
+| Model materials: round clear food jar, food tray, sponge, 15 cm ruler, books, plastic bag, tape or hot glue, paper flag | – | recycled | RM0–4 | Home / kedai RM2 |
 | **Total** | | | **≈ RM16–20** | |
 
 Prices are estimates checked on 8 Dec 2026; confirm in the shop. Both controllers are Maker Feather boards the team already owns, so no ESP32 needs to be bought.

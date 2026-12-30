@@ -5,10 +5,10 @@ them into **measured** values and produces the evidence tables for the report.
 
 ## 1. Water-level strips (ADC mV → cm)
 
-1. Mount WL1 and WL2 as in `docs/hardware.md` §5.2, and mark a ruler on the channel wall in 0.5 cm steps from the bottom edge of WL1.
+1. Mount WL1 and WL2 as in `docs/hardware.md` §5.2, and use the ruler they are fixed to for the depth, counting from the bottom edge of WL1.
 2. Flash the upstream node, open the serial monitor and save it: `pio device monitor -d firmware/upstream | tee experiments/calibration/cal_wl.log`
 3. Hold the user button 3 s. The LED turns white (calibration mode) and `RAW,…` lines start.
-4. Tape the tank outlet shut and fill to the top of WL2 (about 7 cm). Lower the water 0.5 cm at a time with a syringe/cup. At every step, wait 3 s, then press the button once to print a `MARK,n,wl1_mV,wl2_mV` line.
+4. Tape over the hole in the jar and fill to the top of WL2 (about 7 cm). Lower the water 0.5 cm at a time with a syringe/cup. At every step, wait 3 s, then press the button once to print a `MARK,n,wl1_mV,wl2_mV` line.
 5. Write the true depth of each mark (one per line) in `experiments/calibration/depths.txt`.
 6. `python tools/fit_calibration.py experiments/calibration/cal_wl.log experiments/calibration/depths.txt` and paste the output into `calibration.h`.
 7. Repeat the whole thing once more on another day. If the two tables differ by more than about 0.3 cm, the strips are corroding or the water conductivity changed, so note it in the report as a limitation.
@@ -24,8 +24,8 @@ Record **5 runs of each** with the serial log and the dashboard running. Save ea
 
 | Run type | How | Expected |
 |---|---|---|
-| Slow pour | pour a cup steadily over ~15 s | rise 0.1–0.4 cm/s, no surge |
-| Sudden surge | dump a 1.5 L bottle / lift the dam card | surge detected |
+| Slow pour | pour 200 mL steadily over 10 to 15 s | rise 0.1–0.4 cm/s, no surge |
+| Sudden surge | pour 600 mL from a jug in about 2 s | surge detected |
 | Splash | flick water at the strips, no level change | no surge |
 | Sustained high water | fill slowly to 3+ cm and hold | WATCH, no surge |
 | Sensor disconnection | pull WL2's signal wire during a run | `sensor_fault` in heartbeat, no false surge |

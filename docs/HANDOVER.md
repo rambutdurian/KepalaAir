@@ -1,6 +1,11 @@
 # KepalaAir – Handover and Work Split
 
-Last updated: 27 Dec 2026, 11:45 pm. Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+Last updated: 30 Dec 2026. Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+
+## What changed on 30 Dec
+
+- **The river model is now much simpler:** a food jar with one 10 mm hole on a stack of books, and a food tray below. The one-page plan is `docs/simple_model.pdf`, with a 3D file in `docs/models/simple_model.stl`. It is checked by simulation only, not built yet.
+- **No longer needed:** the corrugated board, the cut 1.5 L bottle, the splash card and the river stands. The zigzag plan (`docs/river_model.pdf`) stays in the repo as an optional bigger version.
 
 ## What changed on 27 Dec
 
@@ -24,7 +29,7 @@ Last updated: 27 Dec 2026, 11:45 pm. Read this first if you are picking up the p
 | Simulator (`tools/simulate.py`) | Done | Interactive and `--auto` modes |
 | Upstream and downstream firmware | **Compiles, not yet run on a board** | Both built for the Maker Feather on 27 Dec with placeholder `secrets.h`; the detector is checked against the shared vectors |
 | Wiring guide for both nodes | Done | Signal wires checked against `config.h` and the Cytron pinout; not yet built on real parts |
-| River and waterfall model | **Planned, not built** | Sizes checked by calculation against the detection code; needs one 5 mm corrugated plastic board (900 × 600 mm), glue, waterproof tape, a food tray and a 1.5 L bottle |
+| River model (simple jar version) | **Planned, not built** | Checked by simulation with the detection code; needs a round food jar, books, a food tray, a sponge, a 15 cm ruler and tape or hot glue |
 | Parts | **To buy:** 3 water-level strips, S8050, 470 µF capacitor, 1 kΩ resistors | List in `docs/hardware.md` §6 |
 | GCP VM deployment | **Not done** (no update since 8 Dec) | `docs/deployment.md` + `cloud/deploy/setup_vm.sh` are ready |
 | Hardware build, calibration, validation runs | **Not done.** The upstream board, rain sensor and RTC can be wired now | Templates are in `docs/calibration.md` and `docs/test_results.md` |
@@ -33,13 +38,13 @@ Last updated: 27 Dec 2026, 11:45 pm. Read this first if you are picking up the p
 
 ## Next actions (in order)
 
-1. **Buy the three water-level strips, small parts and the river model materials** (28 Dec, from a physical shop). Everything else waits for the strips.
+1. **Buy the three water-level strips and small parts** from a physical shop, by 31 Dec. The river model uses things from home. Everything else waits for the strips.
 2. **Create the GCP VM** with `docs/deployment.md`. Choose **Ubuntu 24.04 LTS**, not the 26.04 image from Lab 5, because `setup_vm.sh` installs MongoDB for 24.04. Use port 8883 (TLS), not Lab 5's open port 1883. Then point `tools/simulate.py` at it.
 3. **Wire upstream** (board, rain, RTC) from `docs/wiring_guide.pdf`, create `secrets.h`, flash it and check the serial monitor.
 4. Wire downstream, flash it, and connect both boards to the VM.
 5. Write report sections 2, 3 and 4 in parallel. The design is fixed.
 
-**Most urgent risk:** time. There are 7 days left, and the strips, the VM, calibration and the video are all still open.
+**Most urgent risk:** time. There are 4 days left (from 30 Dec), and the strips, the VM, calibration and the video are all still open.
 
 ## 2. Work split
 
@@ -76,7 +81,7 @@ This replaces the 8 Dec timeline, whose hardware dates have passed. Take photos 
 |---|---|---|---|
 | 28 Dec | Create the VM, run `setup_vm.sh`, simulator → online dashboard; start report sections 2 and 4 | Buy the parts; wire and flash the upstream board, rain sensor and RTC | Dashboard online; upstream board running |
 | 29 Dec | Help with TLS and broker problems; continue sections 2 and 4 | Add WL1 and WL2; wire and flash the downstream node | Bench surge → siren → dashboard → ACK → ALL-CLEAR |
-| 30 Dec | Fit calibration, graphs; sections 5, 6, 8 | Build the river model from `docs/river_model.pdf`; calibrate the strips; draft section 3 | Thresholds frozen in `config.h` |
+| 30 Dec | Fit calibration, graphs; sections 5, 6, 8 | Build the river model from `docs/simple_model.pdf`; calibrate the strips; draft section 3 | Thresholds frozen in `config.h` |
 | 31 Dec | Process validation CSVs, statistics; cloud failure tests; video script | Validation runs (aim for ≥10 surges and ≥5 of each false-alarm type); physical failure tests; film the demo | `docs/test_results.md` complete |
 | 1 Jan | Assemble the full report; record the dashboard | Edit and upload the video (unlisted); section 7 | Report draft and video link ready |
 | 2 Jan | Proofread; check every link in a private window | Same | Push the final repo, tag `v1.0.0` |

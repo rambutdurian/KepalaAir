@@ -81,9 +81,9 @@ Full GPIO tables, wiring diagrams, component justification and the shopping list
 
 Both nodes use a Cytron Maker Feather AIoT S3. A printable version with a wire-by-wire checklist is in [`docs/wiring_guide.pdf`](docs/wiring_guide.pdf).
 
-The bench river model (tank, zigzag river, waterfall and picnic tray) has a printable plan with sizes and an empty test table in [`docs/river_model.pdf`](docs/river_model.pdf). It is designed but not built yet.
+The bench river model (a jar with one hole on a stack of books, falling into a picnic tray) has a one-page plan with an empty test table in [`docs/simple_model.pdf`](docs/simple_model.pdf). It is designed but not built yet.
 
-![River model](docs/img/river_model.svg)
+![River model](docs/img/simple_model.svg)
 
 ## Quick start without hardware
 You can run the whole cloud side and a simulated pair of nodes on one laptop.
