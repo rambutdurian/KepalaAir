@@ -240,7 +240,7 @@ def wiring_downstream():
     btn2 = part(ax, 0.5, 4.9, 2.4, 1.3, "BTN_MANUAL", ("right", ["1", "2"]), C["down"], "INPUT_PULLUP")
 
     led = part(ax, 11.2, 6.4, 2.9, 2.5, "Alert LEDs", ("left", ["R (220Ω)", "Y (220Ω)", "G (220Ω)", "cathodes → GND"]), C["down"])
-    bz = part(ax, 11.2, 3.75, 2.9, 2.3, "Siren driver", ("left", ["1kΩ → S8050 B", "C → buzzer –", "E → GND", "buzzer + → 5V"]), C["down"], "flyback not needed (active buzzer)")
+    bz = part(ax, 11.2, 3.75, 2.9, 2.3, "Siren driver", ("left", ["1kΩ → S9013 B", "C → buzzer –", "E → GND", "buzzer + → 5V"]), C["down"], "flyback not needed (active buzzer)")
     sv = part(ax, 11.2, 1.0, 2.9, 2.4, "SG90 flag servo", ("left", ["signal (orange)", "+5V (red)", "GND (brown)"]), C["down"], "own 5 V supply + 470µF cap")
 
     wire(ax, wl3["S"], P["GPIO10 (A0, ADC1)"], C["sig"], 4.2)
@@ -253,7 +253,7 @@ def wiring_downstream():
     wire(ax, P["GPIO16 (RX)"], led["Y (220Ω)"], C["sig"], 10.25)
     wire(ax, P["GPIO18 (MI)"], led["G (220Ω)"], C["sig"], 10.5)
     wire(ax, P["GND "], led["cathodes → GND"], C["gnd"], 10.75)
-    wire(ax, P["GPIO21"], bz["1kΩ → S8050 B"], C["sig"], 9.8)
+    wire(ax, P["GPIO21"], bz["1kΩ → S9013 B"], C["sig"], 9.8)
     wire(ax, P["GND "], bz["E → GND"], C["gnd"], 10.9)
     wire(ax, P["GPIO17 (SCK, PWM)"], sv["signal (orange)"], C["sig"], 9.6)
 

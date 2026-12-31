@@ -1,6 +1,12 @@
 # KepalaAir – Handover and Work Split
 
-Last updated: 30 Dec 2026. Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+Last updated: 31 Dec 2026. Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+
+## What changed on 31 Dec
+
+- **The team chose the simple river model.** The water is poured in by hand from a jug, so no pump or valve is needed.
+- **The siren transistor is now an S9013** instead of an S8050. It goes in the same breadboard holes, with the same leg order (E, B, C). No code change.
+- **The servo capacitor is 470 µF 50 V** instead of 16 V. The higher voltage rating is fine; it is only a little bigger.
 
 ## What changed on 30 Dec
 
@@ -30,7 +36,7 @@ Last updated: 30 Dec 2026. Read this first if you are picking up the project. Th
 | Upstream and downstream firmware | **Compiles, not yet run on a board** | Both built for the Maker Feather on 27 Dec with placeholder `secrets.h`; the detector is checked against the shared vectors |
 | Wiring guide for both nodes | Done | Signal wires checked against `config.h` and the Cytron pinout; not yet built on real parts |
 | River model (simple jar version) | **Planned, not built** | Checked by simulation with the detection code; needs a round food jar, books, a food tray, a sponge, a 15 cm ruler and tape or hot glue |
-| Parts | **To buy:** 3 water-level strips, S8050, 470 µF capacitor, 1 kΩ resistors | List in `docs/hardware.md` §6 |
+| Parts | **Bought:** S9013. **In the cart:** 470 µF 50 V capacitor. **Still to confirm:** 3 water-level strips, 1 kΩ resistors | List in `docs/hardware.md` §6 |
 | GCP VM deployment | **Not done** (no update since 8 Dec) | `docs/deployment.md` + `cloud/deploy/setup_vm.sh` are ready |
 | Hardware build, calibration, validation runs | **Not done.** The upstream board, rain sensor and RTC can be wired now | Templates are in `docs/calibration.md` and `docs/test_results.md` |
 | Report | Outline done; the team report doc has every heading in place (cover with GitHub link, numbered sections 1–9 with all subsections, unnumbered References and Appendices). No body text yet | `docs/report_outline.md` says what goes under each heading |

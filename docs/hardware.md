@@ -21,10 +21,10 @@
 | 1 | Cytron Maker Feather AIoT S3 (second board) | Downstream controller | owned |
 | 1 | Analog water-level sensor strip | WL3: timestamps surge arrival for the lead-time measurement | **buy** |
 | 1 | Active buzzer | Evacuation siren | owned |
-| 1 | S8050 (or 2N2222) NPN transistor + 1 kΩ resistor | Drives the buzzer from 5 V (louder, protects the GPIO) | **buy** (cents) |
+| 1 | S9013 NPN transistor + 1 kΩ resistor | Drives the buzzer from 5 V (louder, protects the GPIO). An S8050 has the same leg order (E, B, C) and also works | S9013 bought; resistor **buy** if not in the kit |
 | 3 | Red, yellow, green LEDs + 3 × 220 Ω | Alert level display | owned |
 | 1 | SG90 micro servo | Raises the "GET OUT OF THE WATER" flag | owned |
-| 1 | 470 µF ≥10 V electrolytic capacitor | Smooths servo current spikes | **buy** (cents) |
+| 1 | 470 µF 50 V electrolytic capacitor | Smooths servo current spikes. Any rating of 10 V or more works | **buy** (cents) |
 | 1 | Push button | BTN_MANUAL (BTN_TEST is the onboard user button) | owned |
 | 1 | Second 5 V supply (2nd power-bank output or 4×AA holder) | Servo power | owned |
 | – | Breadboard, jumper wires, multimeter | Prototyping and checks | owned |
@@ -85,7 +85,7 @@
 | 15 | TX | Red LED, cathode via 220 Ω to GND | Out | |
 | 16 | RX | Yellow LED, cathode via 220 Ω to GND | Out | |
 | 18 | MI | Green LED, cathode via 220 Ω to GND | Out | |
-| 21 | 21 | Siren: 1 kΩ → S8050 base | Out | Buzzer + to the USB pin (5 V), buzzer – to collector, emitter to GND. If your buzzer is a 3-pin module (S/+/–) with its own transistor, connect S straight to GPIO21 and skip the S8050. |
+| 21 | 21 | Siren: 1 kΩ → S9013 base | Out | Buzzer + to the USB pin (5 V), buzzer – to collector, emitter to GND. If your buzzer is a 3-pin module (S/+/–) with its own transistor, connect S straight to GPIO21 and skip the S9013. |
 | 17 | SCK | SG90 signal | PWM out | LEDC 50 Hz, 14-bit; 0° = flag down, 90° = flag up |
 | 14 | 14 | BTN_MANUAL to GND | In, INPUT_PULLUP | Manual EVACUATE |
 | 3 | – | Onboard user button = BTN_TEST | In | Short = self-test, long (3 s) = local silence |
@@ -114,7 +114,7 @@ Printable version with a tick-off list: [`wiring_guide.pdf`](wiring_guide.pdf). 
 ## 5. Setup and configuration guide
 
 ### 5.1 Before wiring (15 minutes, multimeter)
-0. Measure each water-level strip's supply current, fully submerged, with the multimeter in series. Under ~15 mA → powering it from a GPIO is fine. Higher → switch its power through an S8050 (one more transistor per strip, a few sen each).
+0. Measure each water-level strip's supply current, fully submerged, with the multimeter in series. Under ~15 mA → powering it from a GPIO is fine. Higher → switch its power through an S9013 (one more transistor per strip, a few sen each).
 1. Power each sensor module from 3.3 V and measure its output pin in air and in water. It must never exceed 3.3 V. Powering the strips from an ESP32 GPIO already guarantees this.
 2. Check the DS3231 module's SDA/SCL voltage with only 3V3 connected. It should be about 3.3 V.
 3. Check the servo supply voltage is 4.8–6 V.
@@ -154,7 +154,7 @@ Only the sensing strips and the rain plate get wet. Keep both boxes behind the m
 * **Jar (upstream):** 11 to 13 cm wide, about 15 cm tall. The middle of the hole is 15 mm above the inside floor. Fill the jar until it drips from the hole before each test.
 * **Strips:** WL1 and WL2 go on the front and back of one 15 cm ruler that stands in the jar. Bottom edges at 5 mm and 35 mm, so the 3 cm offset in `config.h` holds. Cover the pins and solder with hot glue.
 * **Tray (downstream):** 1 cm of normal water. WL3's bottom edge is 15 mm above the tray floor. A wet sponge where the water lands stops splashes.
-* **Surge:** 600 mL from a jug in about 2 s. **Slow pour:** 200 mL over 10 to 15 s.
+* **Surge:** pour by hand, 600 mL from a jug in about 2 s. **Slow pour:** 200 mL over 10 to 15 s.
 * Expected from the detection code and simple flow formulas (not measured yet): the surge lifts the jar water to about 6 cm, is detected about 1 s after pouring starts, and wets WL3 about 6 to 7 s after that. The slow pour stays below 0.3 cm/s, so no surge. Replace these with your own measurements.
 * Put the upstream node out of camera view at first, then pan to it; this shows "out of sight" visually.
 
@@ -165,8 +165,8 @@ The earlier zigzag river ([river_model.pdf](river_model.pdf)) is optional and ta
 | Item | Qty | Est. unit price | Est. total | Where |
 |---|---|---|---|---|
 | Analog water-level sensor strip (the red "Water Level Sensor" with S/+/– pins) | 3 | RM3–6 | RM15 | Myduino lists it at RM5.90; Shopee is often cheaper |
-| S8050 NPN transistor (or 2N2222) | 2 (1 spare) | RM0.20 | RM0.40 | Any electronics shop |
-| 470 µF 16 V electrolytic capacitor | 1 | RM0.50 | RM0.50 | |
+| S9013 NPN transistor (bought) | 2 (1 spare) | RM0.20 | RM0.40 | Any electronics shop |
+| 470 µF 50 V electrolytic capacitor | 1 | RM0.50 | RM0.50 | |
 | 1 kΩ resistor (if not in the kit) | 2 | RM0.10 | RM0.20 | |
 | **Subtotal (electronics)** | | | **≈ RM16** | |
 | Model materials: round clear food jar, food tray, sponge, 15 cm ruler, books, plastic bag, tape or hot glue, paper flag | – | recycled | RM0–4 | Home / kedai RM2 |

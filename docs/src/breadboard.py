@@ -340,7 +340,7 @@ def downstream():
     s.text(x2 + 14, ry(29) + 5, "MANUAL", 14, "#111", "start", 800, bg=True)
     wire(s, [(a, ry(30)), (Lm, ry(30))], BLK)
 
-    # ---- siren: 1k + S8050
+    # ---- siren: 1k + S9013
     g = cx("G")
     for r in (22, 23, 24):
         s.a(f'<line x1="{g - 26}" y1="{ry(23) + (r - 23) * 14}" x2="{g + 4}" y2="{ry(r)}" stroke="#777" stroke-width="4"/>')
@@ -348,7 +348,7 @@ def downstream():
     for r, n in ((22, "E"), (23, "B"), (24, "C")):
         s.circ(g + 4, ry(r), 5, "#999")
         s.text(g + 20, ry(r) + 5, n, 15, "#111", weight=800, bg=True)
-    s.text(cx("F") - 6, ry(25) + 6, "S8050", 14, "#111", "start", 800, bg=True)
+    s.text(cx("F") - 6, ry(25) + 6, "S9013", 14, "#111", "start", 800, bg=True)
     resistor(s, cx("I"), ry(26), cx("I"), ry(23), ("#7a4a1a", "#111", "#c00"))
     s.text(cx("H"), ry(26) + 6, "1k", 15, "#7a5a20", weight=800, bg=True)
     wire(s, [(j, ry(9)), (j + 40, ry(9)), (j + 40, ry(26)), (j, ry(26))], ORG)
@@ -406,16 +406,16 @@ def downstream():
     notes(s, 1540, 150, 395, "Read this first", [
         ["The two RED rails must never touch.", "Left = servo supply. Right = 5V from", "the board's USB pin. Only GND is", "shared."],
         ["Never put 5V on any numbered pin", "or on A0 to A5."],
-        ["S8050: flat face looks LEFT, towards", "the LEDs. Legs top to bottom: E, B, C."],
+        ["S9013: flat face looks LEFT, towards", "the LEDs. Legs top to bottom: E, B, C."],
         ["LED: long leg in the + row."],
         ["Build with the USB cable unplugged."]], "#b3261e", "#fff5f4")
     notes(s, 1540, 960, 395, "Already on the board (no wires)", [
         ["TEST button = the user button (#3)"], ["Status light (#2) = ranger has", "acknowledged"]], "#5b1a55", "#faf5fa")
     notes(s, 60, 1290, 1875, "Good to know", [
-        ["Buzzer is a 3-pin module (S, +, –)? Skip the S8050 and the 1k. Wire S to pin 21 (J9), + to the right red rail, – to the blue rail."],
+        ["Buzzer is a 3-pin module (S, +, –)? Skip the S9013 and the 1k. Wire S to pin 21 (J9), + to the right red rail, – to the blue rail."],
         ["Power this board through its USB-C port. The USB pin gives 5V only when a USB cable is connected, so the siren needs it."],
         ["TX, RX, SCK and MI are just the printed names. This node uses them as normal pins."],
-        ["Resistor colours: 220 Ω = red red brown (left, for LEDs). 1k = brown black red (right, for the S8050)."]], "#333")
+        ["Resistor colours: 220 Ω = red red brown (left, for LEDs). 1k = brown black red (right, for the S9013)."]], "#333")
     return s
 
 

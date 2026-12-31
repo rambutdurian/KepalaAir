@@ -11,7 +11,7 @@ up=[('Board GND (hole A4)','left blue rail'),('Board 3V3 (hole A2)','left red ra
 dn=[('Board GND (hole A4)','left blue rail'),('Left blue rail','right blue rail (must have)'),('Board USB (hole J7)','right red rail'),
 ('TX (hole A15)','A22, red LED long leg in row 22'),('RX (hole A14)','A24, yellow LED long leg in row 24'),('MI (hole A13)','A26, green LED long leg in row 26'),('Three 220 Ω','A23, A25, A27 to left blue rail'),
 ('14 (hole J8)','J28, MANUAL button'),('A30','left blue rail'),
-('21 (hole J9)','J26, then 1k from I26 to I23'),('S8050 legs E, B, C','G22, G23, G24, flat face left'),('J22 (E)','right blue rail'),('Buzzer +','right red rail (USB 5V)'),('Buzzer –','J24 (C)'),
+('21 (hole J9)','J26, then 1k from I26 to I23'),('S9013 legs E, B, C','G22, G23, G24, flat face left'),('J22 (E)','right blue rail'),('Buzzer +','right red rail (USB 5V)'),('Buzzer –','J24 (C)'),
 ('WL3 S','A0 (hole A5)'),('WL3 +','A1 (hole A6)'),('WL3 –','left blue rail'),
 ('Servo orange','SCK (hole A11)'),('Servo red / brown','left red rail / left blue rail'),('470 µF + / stripe','left red rail / left blue rail'),('Second 5V supply + / –','left red rail / left blue rail (connect LAST)')]
 pathlib.Path(sys.argv[1]).write_text(f'''<meta charset=utf-8><style>@page{{size:A4 landscape;margin:8mm}}body{{font-family:Inter;margin:0;font-size:9.6pt}}

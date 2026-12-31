@@ -7,7 +7,7 @@
 #define PIN_LED_RED     15   // header label TX
 #define PIN_LED_YELLOW  16   // header label RX
 #define PIN_LED_GREEN   18   // header label MI
-#define PIN_SIREN       21   // -> 1 kOhm -> S8050 base (active buzzer on 5 V)
+#define PIN_SIREN       21   // -> 1 kOhm -> S9013 base (active buzzer on 5 V)
 #define PIN_SERVO       17   // header label SCK. SG90 signal (own 5 V supply, common GND)
 #define PIN_BTN_TEST    3    // onboard user button (#3), active LOW
 #define PIN_BTN_MANUAL  14   // to GND, INPUT_PULLUP
