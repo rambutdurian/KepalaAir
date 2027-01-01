@@ -1,6 +1,13 @@
 # KepalaAir – Handover and Work Split
 
-Last updated: 1 Jan 2027, 9:30 pm (MY time). Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+Last updated: 2 Jan 2027, 5:00 am (MY time). Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+
+## What changed on 2 Jan
+
+- **The server and dashboard are online** on Google Cloud, and **both real boards are connected to them** over a phone hotspot. Details are in `docs/test_results.md` section 0b.
+- **Two connection bugs fixed:** the MQTT keepalive was too short for a hotspot, and telemetry and heartbeats were never sent.
+- **Use Arduino-ESP32 core 3.0.5** in Arduino IDE for both boards.
+- **Two incidents on the dashboard are not test results:** 3:59 am (simulator) and 4:41 am (downstream was not connected yet).
 
 ## What changed on 1 Jan
 
@@ -40,31 +47,29 @@ Last updated: 1 Jan 2027, 9:30 pm (MY time). Read this first if you are picking 
 | Area | State | Verified how |
 |---|---|---|
 | Architecture, protocol, hardware docs and diagrams | Done | Reviewed |
-| Cloud code: ingest, hazard engine, MongoDB store, Flask API, SSE | Done, **not on the VM yet** | 32 pytest tests pass; 9 detector vectors match between Python and C++ |
-| Mosquitto with TLS, passwords and ACL | Done, **not on the VM yet** | Config started on Ubuntu 24.04 (1 Jan); earlier end-to-end run: EVACUATE in about 7 ms |
-| Dashboard | Done, **not on the VM yet** | Run against the simulator |
+| Cloud code: ingest, hazard engine, MongoDB store, Flask API, SSE | Done, **running on the VM** (2 Jan) | 32 pytest tests pass; 9 detector vectors match between Python and C++ |
+| Mosquitto with TLS, passwords and ACL | Done, **running on the VM** (2 Jan) | Config started on Ubuntu 24.04 (1 Jan); earlier end-to-end run: EVACUATE in about 7 ms |
+| Dashboard | Done, **online** (2 Jan) | Simulator, then live data from both boards |
 | Simulator (`tools/simulate.py`) | Done | Interactive and `--auto` modes |
 | Upstream board | **Wired and bench-tested** (1 Jan) | Dry = NORMAL; WL1, WL2, rain and clock respond. Clock not set yet |
 | Downstream board | **Wired and bench-tested** (1 Jan) | 3 LEDs, siren, servo flag, MANUAL button and WL3 all work |
 | Strip calibration | **Provisional** | One set of dips, depths not labelled |
-| Wi-Fi and MQTT on the boards | **Not done** | Both boards have only run the bench test code, with no Wi-Fi |
+| Wi-Fi and MQTT on the boards | **Done** (2 Jan) | Both boards ONLINE on the dashboard |
 | River model | **In progress** | Sensors wrapped and fixed to the ruler, hole position marked. Tub width still to be measured |
 | Jar tests (splash, slow pour, fast pour) | **Not done** | Steps in `docs/calibration.md` §2 |
-| GCP VM and online dashboard | **Not done. This is the next job** | `docs/deployment.md` |
-| Full test: surge → siren → dashboard, and lead time | **Not done** | Needs the VM and both boards on Wi-Fi |
+| GCP VM and online dashboard | **Done** (2 Jan) | `docs/deployment.md` |
+| Full test: surge → siren → dashboard, and lead time | **Not done** | Needs the river model; the VM and boards are ready |
 | Report | **Headings only.** Checked 1 Jan: the team report doc has the cover and every heading, but no body text, abstract or references yet | `docs/report_outline.md` says what goes under each heading |
 | Video | **Not started** | Needs the full test to work first |
 
 ## Next actions (in order)
 
-1. **Create the GCP VM and get the dashboard online** with `docs/deployment.md`. Test it with the simulator, which pretends to be both boards.
-2. **Put both boards on Wi-Fi:** fill in `secrets.h` (Wi-Fi, VM address, MQTT password, `ca.crt`), then upload the full code. Use a 2.4 GHz phone hotspot.
-3. **Finish the model and do the jar tests.** Measure the tub's inside width first, because it decides how much water to pour.
-4. **Full test:** fast pour → siren and flag → dashboard shows EVACUATE → ACK → ALL-CLEAR. Save the lead time of every run.
-5. **Film the demo** while it works, then edit and upload.
-6. **Write the report.** Sections 2, 3, 4, 6 and 8 do not depend on test results, so start them now.
+1. **Finish the model and do the jar tests.** Measure the tub's inside width first, because it decides how much water to pour.
+2. **Full test:** fast pour → siren and flag → dashboard shows EVACUATE → ACK → ALL-CLEAR. Save the lead time of every run.
+3. **Film the demo** while it works, then edit and upload.
+4. **Write the report.** Sections 2, 3, 4, 6 and 8 do not depend on test results, so start them now.
 
-**Most urgent risk:** time. The VM, the jar tests, the full test, the video and the report all have to fit into about two days.
+**Most urgent risk:** time. The jar tests, the full test, the video and the report all have to be finished by 3 Jan.
 
 ## 2. Work split
 

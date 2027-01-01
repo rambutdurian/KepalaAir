@@ -18,6 +18,20 @@ These show that the wiring and each part work. They are not surge or lead-time r
 
 **Problem found and fixed:** on the first run the upstream board showed WATCH with everything dry. A dry strip reads about 45 mV, and the detector counted that as water on WL2, which added 3 cm to the level. The detector now ignores a strip below 0.4 cm, and ignores WL2 while WL1 is below 1.5 cm. Three new test vectors cover this.
 
+## 0b. First run online (2 Jan 2027, both boards on a phone hotspot, server on Google Cloud)
+
+These show that the whole chain is connected. They are not surge or lead-time results.
+
+| Check | Result |
+|---|---|
+| Upstream board to dashboard | ONLINE, live readings, Wi-Fi about -32 to -66 dBm, supply 4.68 V |
+| Downstream board to dashboard | ONLINE, Wi-Fi about -30 dBm, Serial Monitor shows NORMAL |
+| Ranger ACKNOWLEDGE and ALL-CLEAR | Accepted; downstream printed "ALL-CLEAR: latch released" |
+
+**Problem found and fixed:** with a 4 s MQTT keepalive, the upstream board kept losing the server on the phone hotspot. The keepalive is now 10 s. Telemetry and heartbeats were also not being sent, because the MQTT library does not queue QoS 0 messages by default. Messages now go out through a separate sender task.
+
+**Do not use as results:** the incident at 3:59 am came from the simulator (lead time 9.4 s, latency 1 ms). The incident at 4:41 am started while the downstream board was not connected, so its latency (795553 ms) is mostly the time until that board came online.
+
 ## Validation setup
 
 Firmware commit used for validation: `________` (thresholds frozen in `config.h`)
