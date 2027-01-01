@@ -39,7 +39,7 @@ Earlier student work on *kepala air* alerts mostly measures a water level at one
 
 ## How it works
 ```
-Upstream node (ESP32-S3)                Cloud VM (GCP e2-small)                     Downstream node (ESP32)
+Upstream node (ESP32-S3)                Cloud VM (GCP e2-small)                     Downstream node (ESP32-S3)
 WL1 + WL2 strips, rain, RTC             Mosquitto  (TLS 8883, passwords, ACL)       WL3 strip, siren, LEDs, flag servo
   │ 10 Hz sampling, median-5 filter       │                                            ▲
   │ slope over 10 samples                 ├── ingest service (Python) ── MongoDB       │
@@ -48,7 +48,7 @@ WL1 + WL2 strips, rain, RTC             Mosquitto  (TLS 8883, passwords, ACL)   
   │                                       └── Flask API + SSE ── nginx ── dashboard   │
   └── fast path: surge relayed directly to the downstream node ───────────────────────┘
 ```
-* **Hazard state:** NORMAL → WATCH (rain, or a slow rise) → EVACUATE (fast rise confirmed). Connectivity (online/offline per node) and the ranger's acknowledgement are tracked separately from the hazard. See the state diagram in `docs/img/alert_state_machine.svg`.
+* **Hazard state:** NORMAL → WATCH (rain together with a slow rise, or a high level) → EVACUATE (fast rise confirmed, water at WL3, or the manual button). Connectivity (online/offline per node) and the ranger's acknowledgement are tracked separately from the hazard. See the state diagram in `docs/img/alert_state_machine.svg`.
 * **Timing:** heartbeats every 2 s, cloud watchdog 6 s, downstream failsafe 8 s.
 * **Protocol:** every topic, payload and rule is listed in [`docs/mqtt_protocol.md`](docs/mqtt_protocol.md).
 * **Design reasoning:** see [`docs/architecture.md`](docs/architecture.md), including the design review log.
@@ -91,8 +91,8 @@ You can run the whole cloud side and a simulated pair of nodes on one laptop.
 **Requirements:** Python 3.11 or newer, Mosquitto 2.x, MongoDB 7 or 8 (or use the test suite, which needs neither).
 
 ```bash
-git clone https://github.com/<your-account>/kepalaair.git
-cd kepalaair
+git clone https://github.com/rambutdurian/KepalaAir.git
+cd KepalaAir
 python3 -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 cp .env.example .env                                  # set KA_SECRET_KEY; leave the MQTT passwords empty for a local broker
@@ -157,6 +157,8 @@ Results are labelled by where they came from. **Simulator / broker tests** (no h
 * This is a **classroom prototype on a bench-scale river model**. It is not a certified warning system and must not be relied on for real safety decisions.
 * Resistive water-level strips corrode and drift, and their output flattens above about 1 cm of water, so the cm values are approximate. The current calibration table is provisional. A real deployment would use a pressure or ultrasonic/radar level sensor.
 * The upstream node needs Wi-Fi. A real site would use LoRa or cellular, and the fast path would need a link that does not depend on the internet.
+* Offline readings are kept in memory only (about 5 minutes), so they are lost if the upstream node restarts.
+* The dashboard uses plain HTTP unless a domain and certificate are added, so the ranger password is not encrypted in transit.
 * Thresholds are tuned on our model and would need re-tuning for each real river.
 
 ## Team and licence

@@ -15,11 +15,11 @@ Agree on this file before changing either side. Constants live in
 | `up/telemetry` | upstream → ingest | 0 | no | 1 Hz, 5 Hz for 30 s after a surge; buffered copies sent later with `"replay":true` |
 | `up/surge` | upstream → downstream, ingest | 1 | no | on detection, live only (never replayed) |
 | `up/heartbeat` | upstream → ingest | 0 | no | every 2 s |
-| `up/status` | upstream → all | 1 | **yes** | `online` on connect; Last Will `offline` |
+| `up/status` | upstream → ingest | 1 | **yes** | `online` on connect; Last Will `offline` |
 | `down/event` | downstream → ingest | 1 | no | on events |
 | `down/heartbeat` | downstream → ingest | 0 | no | every 2 s |
-| `down/status` | downstream → all | 1 | **yes** | on change; Last Will `offline` |
-| `alert` | **ingest only** → downstream, API | 1 | **yes** | on every state change |
+| `down/status` | downstream → ingest | 1 | **yes** | on change; Last Will `offline` |
+| `alert` | **ingest only** → downstream (the API reads the state from MongoDB) | 1 | **yes** | on every state change |
 | `ranger/ack` | API → ingest | 1 | no | ranger clicks ACKNOWLEDGE |
 | `ranger/clear` | API → ingest | 1 | no | ranger clicks ALL-CLEAR |
 | `cmd/test` | API → downstream | 1 | no | ranger clicks TEST SIREN |

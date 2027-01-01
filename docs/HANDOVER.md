@@ -11,6 +11,8 @@ Last updated: 1 Jan 2027, 9:30 pm (MY time). Read this first if you are picking 
 - **The river model uses a round clear tub.** It looks wider than the planned 12 cm, so the surge needs more water. Amounts by width are in `docs/hardware.md` §5.5.
 - **Mosquitto setup fixed.** On Ubuntu 24.04 the broker refused to start with our old `kepalaair.conf` ("Duplicate persistence_location"). The corrected file was started on Ubuntu 24.04 with TLS, and a wrong password was refused.
 
+- **Docs and diagrams checked against the code.** Corrected: offline readings are kept in RAM (not in flash), the cloud does not recalculate the rise rate, the dashboard uses HTTP, readings expire 30 days after they are received, and the topic and API tables. No code changed.
+
 ## What changed on 31 Dec
 
 - **The team chose the simple river model.** The water is poured in by hand from a jug, so no pump or valve is needed.

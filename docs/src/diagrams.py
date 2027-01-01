@@ -55,7 +55,7 @@ def architecture():
         "• DS3231 RTC (timestamps, offline buffer)",
         "• Onboard RGB LED status + buzzer",
         "EDGE: median filter, rise-rate slope,",
-        "  local EVACUATE decision, LittleFS queue,",
+        "  local EVACUATE decision, RAM buffer,",
         "  boot_id+seq, NTP/DS3231 time, LWT"], color=C["up"], fs=9)
 
     # Downstream site
@@ -83,7 +83,7 @@ def architecture():
         "• Relays edge 'up/surge' straight to downstream"], color=C["cloud"], fs=9)
     box(ax, 7.0, 3.75, 6.2, 2.8, "kepalaair-ingest (Python, paho-mqtt)", [
         "• Validates + stores every message",
-        "• Confirms rise rate, alert state machine",
+        "• Alert state machine:",
         "  hazard + connectivity + ack (separate)",
         "• Heartbeat watchdog (6 s timeout)",
         "• Lead-time + latency calculator",
@@ -106,7 +106,7 @@ def architecture():
     # broker -> downstream (orthogonal route, x=5.75)
     ax.plot([7.0, 5.75, 5.75], [7.2, 7.2, 4.0], color=C["cloud"], lw=1.8, zorder=4)
     arrow(ax, (5.75, 4.0), (5.0, 4.0), "", C["cloud"])
-    ax.text(5.6, 5.6, "alert (retained) · up/surge\nranger/ack · ranger/clear", rotation=90, ha="center", va="center",
+    ax.text(5.6, 5.6, "alert (retained) · up/surge\ncmd/test", rotation=90, ha="center", va="center",
             fontsize=8, color=C["cloud"], bbox=dict(fc="white", ec="none", pad=1))
     # downstream -> broker (orthogonal route, x=6.3)
     ax.plot([5.0, 6.3, 6.3], [2.4, 2.4, 7.6], color=C["down"], lw=1.8, zorder=4)
@@ -115,18 +115,18 @@ def architecture():
             fontsize=8, color=C["down"], bbox=dict(fc="white", ec="none", pad=1))
     # broker <-> ingest
     arrow(ax, (9.0, 6.9), (9.0, 6.55), "", C["cloud"], both=True)
-    ax.text(9.15, 6.62, "subscribe kepalaair/#  /  publish alert", fontsize=8, color=C["cloud"])
+    ax.text(9.15, 6.62, "subscribe kepalaair/demo01/#  /  publish alert", fontsize=8, color=C["cloud"])
     # ingest -> mongo
     arrow(ax, (8.4, 3.75), (8.4, 3.4), "", C["db"], both=True)
     # api <-> mongo
     arrow(ax, (10.2, 2.0), (9.9, 2.0), "", C["db"], both=True)
     # api -> broker (ack publish)
     arrow(ax, (12.9, 3.4), (12.9, 6.9), "", C["cloud"], ls="--")
-    ax.text(13.0, 6.2, "publish\nranger/ack", fontsize=8, color=C["cloud"], ha="left")
+    ax.text(13.0, 6.2, "", fontsize=8, color=C["cloud"], ha="left")
     # api <-> dashboard
-    arrow(ax, (13.2, 2.0), (15.4, 3.2), "HTTPS REST + SSE", C["web"], both=True, rad=-0.2, fs=8.5, lpos=0.5, loff=(0.3, -0.15))
+    arrow(ax, (13.2, 2.0), (15.4, 3.2), "HTTP: REST + SSE", C["web"], both=True, rad=-0.2, fs=8.5, lpos=0.5, loff=(0.3, -0.15))
 
-    ax.text(0.3, 0.02, "Solid = live data path    Dashed = command path    Fast path: up/surge is relayed by the broker directly so the siren "
+    ax.text(0.3, 0.02, "Solid = live data path    Dashed = ranger commands (ranger/ack, ranger/clear, cmd/test)    Fast path: up/surge is relayed by the broker directly so the siren "
             "never waits for the Python service.", fontsize=8.5, color=C["grey"])
     save(fig, "architecture")
 
@@ -290,9 +290,9 @@ def state_machine():
     ax.text(0.6, 7.1, "HAZARD STATE", fontsize=10, fontweight="bold", color="#333")
     g = "#333"
     arrow(ax, (2.6, 5.0), (4.2, 5.9), "rain ≥10 s AND slow rise\nOR level ≥ L_WATCH", g, fs=8, lpos=0.3, loff=(-0.9, 0.2))
-    arrow(ax, (7.2, 5.9), (9.0, 5.0), "fast rise confirmed", g, fs=8, lpos=0.5, loff=(0.7, 0.1))
+    arrow(ax, (7.2, 5.9), (9.0, 5.0), "surge / WL3 / manual button", g, fs=8, lpos=0.5, loff=(0.7, 0.1))
     arrow(ax, (4.2, 5.55), (2.9, 5.0), "", g, rad=0.3)
-    ax.text(4.1, 5.0, "back to NORMAL\nafter quiet 5 min", fontsize=8, color=g)
+    ax.text(4.1, 5.0, "back to NORMAL after\n5 quiet min, or ranger clears", fontsize=8, color=g)
     arrow(ax, (3.6, 4.45), (7.8, 4.45), "up/surge · WL3 local high water · manual button", g, fs=8)
     arrow(ax, (7.8, 3.75), (3.6, 3.75), "ranger ALL-CLEAR only (confirm dialog,\nlevel near baseline ≥ 60 s, link online)", "#C0392B", fs=8, loff=(0, -0.85))
     ax.add_patch(FancyBboxPatch((11.4, 3.2), 3.3, 3.9, boxstyle="round,pad=0.05,rounding_size=0.2", ec="#7F8C8D", fc="#ECF0F1", lw=2))
@@ -307,7 +307,7 @@ def state_machine():
     rules = ["• Only a newer, versioned 'alert' message can change state; a stale retained NORMAL never clears an EVACUATE.",
              "• Every incident has a unique event_id; QoS 1 duplicates are processed once (idempotent).",
              "• On reconnect the downstream node re-syncs the retained alert before it is allowed to show green.",
-             "• R_WATCH, R_EVAC, L_WATCH are model-scale values fixed from calibration runs, then validated on separate runs."]
+             "• R_WATCH, R_EVAC, L_WATCH are model-scale starting values; to be fixed from calibration runs, then validated separately."]
     for i, t in enumerate(rules):
         ax.text(0.6, 2.0 - i * 0.38, t, fontsize=8.5, color="#333")
     save(fig, "alert_state_machine")
