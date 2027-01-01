@@ -11,7 +11,7 @@ These show that the wiring and each part work. They are not surge or lead-time r
 | Upstream | Both strips dry | 42 to 52 mV, 0.0 cm, state NORMAL |
 | Upstream | WL1 held in water | 1039 to 1049 mV (spread about 10 mV) |
 | Upstream | Rain plate dry, then wet | 3059 mV (0%), then about 1400 to 1460 mV (73 to 76%) |
-| Upstream | DS3231 clock | Counts up; time not set yet |
+| Upstream | DS3231 clock | Counts up; time set on 2 Jan (section 0b) |
 | Downstream | Red, yellow and green LED, siren, servo flag, all together | All work |
 | Downstream | MANUAL button | Detected |
 | Downstream | WL3 dry, then dipped | 0 to 131 mV (dry), then 1214 to 1647 mV (WET) |
@@ -26,11 +26,14 @@ These show that the whole chain is connected. They are not surge or lead-time re
 |---|---|
 | Upstream board to dashboard | ONLINE, live readings, Wi-Fi about -32 to -66 dBm, supply 4.68 V |
 | Downstream board to dashboard | ONLINE, Wi-Fi about -30 dBm, Serial Monitor shows NORMAL |
-| Ranger ACKNOWLEDGE and ALL-CLEAR | Accepted; downstream printed "ALL-CLEAR: latch released" |
+| Upstream clock | Serial Monitor shows "NTP synced (RTC updated)" |
+| WL1 dipped in water by hand | EVACUATE raised: fast rise 2.231 cm/s, confirm OVERRIDE, peak 4.0 cm (provisional calibration) |
+| Ranger ACKNOWLEDGE and ALL-CLEAR | Accepted; downstream printed "ALL-CLEAR: latch released" and went to NORMAL |
+| Test siren button on the dashboard | Worked on the real downstream board |
 
 **Problem found and fixed:** with a 4 s MQTT keepalive, the upstream board kept losing the server on the phone hotspot. The keepalive is now 10 s. Telemetry and heartbeats were also not being sent, because the MQTT library does not queue QoS 0 messages by default. Messages now go out through a separate sender task.
 
-**Do not use as results:** the incident at 3:59 am came from the simulator (lead time 9.4 s, latency 1 ms). The incident at 4:41 am started while the downstream board was not connected, so its latency (795553 ms) is mostly the time until that board came online.
+**Do not use as results:** the incident at 3:59 am came from the simulator (lead time 9.4 s, latency 1 ms). The incident at 4:41 am is the hand dip above. It started while the downstream board was not connected, so its latency (795553 ms) is mostly the time until that board came online.
 
 ## Validation setup
 

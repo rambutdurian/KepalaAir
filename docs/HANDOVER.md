@@ -1,13 +1,16 @@
 # KepalaAir – Handover and Work Split
 
-Last updated: 2 Jan 2027, 5:00 am (MY time). Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+Last updated: 2 Jan 2027, 5:10 am (MY time). Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
 
 ## What changed on 2 Jan
 
 - **The server and dashboard are online** on Google Cloud, and **both real boards are connected to them** over a phone hotspot. Details are in `docs/test_results.md` section 0b.
 - **Two connection bugs fixed:** the MQTT keepalive was too short for a hotspot, and telemetry and heartbeats were never sent.
 - **Use Arduino-ESP32 core 3.0.5** in Arduino IDE for both boards.
-- **Two incidents on the dashboard are not test results:** 3:59 am (simulator) and 4:41 am (downstream was not connected yet).
+- **The alarm path works on real hardware.** Dipping WL1 raised EVACUATE in the cloud. After ACKNOWLEDGE and ALL-CLEAR the downstream board released its alarm and went back to NORMAL.
+- **Test siren works** from the dashboard on the real downstream board.
+- **Two incidents on the dashboard are not test results:** 3:59 am (simulator) and 4:41 am (WL1 dipped by hand while downstream was not connected yet).
+- **Stopped here for the night.** The next job is the river model and the jar tests.
 
 ## What changed on 1 Jan
 
@@ -51,15 +54,15 @@ Last updated: 2 Jan 2027, 5:00 am (MY time). Read this first if you are picking 
 | Mosquitto with TLS, passwords and ACL | Done, **running on the VM** (2 Jan) | Config started on Ubuntu 24.04 (1 Jan); earlier end-to-end run: EVACUATE in about 7 ms |
 | Dashboard | Done, **online** (2 Jan) | Simulator, then live data from both boards |
 | Simulator (`tools/simulate.py`) | Done | Interactive and `--auto` modes |
-| Upstream board | **Wired and bench-tested** (1 Jan) | Dry = NORMAL; WL1, WL2, rain and clock respond. Clock not set yet |
-| Downstream board | **Wired and bench-tested** (1 Jan) | 3 LEDs, siren, servo flag, MANUAL button and WL3 all work |
+| Upstream board | **Wired and bench-tested** (1 Jan) | Dry = NORMAL; WL1, WL2, rain and clock respond. Online since 2 Jan; the clock is now set from the internet |
+| Downstream board | **Wired and bench-tested** (1 Jan) | 3 LEDs, siren, servo flag, MANUAL button and WL3 all work. Online since 2 Jan; Test siren works from the dashboard |
 | Strip calibration | **Provisional** | One set of dips, depths not labelled |
-| Wi-Fi and MQTT on the boards | **Done** (2 Jan) | Both boards ONLINE on the dashboard |
+| Wi-Fi and MQTT on the boards | **Done** (2 Jan) | Both boards ONLINE on the dashboard, state NORMAL |
 | River model | **In progress** | Sensors wrapped and fixed to the ruler, hole position marked. Tub width still to be measured |
 | Jar tests (splash, slow pour, fast pour) | **Not done** | Steps in `docs/calibration.md` §2 |
 | GCP VM and online dashboard | **Done** (2 Jan) | `docs/deployment.md` |
 | Full test: surge → siren → dashboard, and lead time | **Not done** | Needs the river model; the VM and boards are ready |
-| Report | **Headings only.** Checked 1 Jan: the team report doc has the cover and every heading, but no body text, abstract or references yet | `docs/report_outline.md` says what goes under each heading |
+| Report | **Full draft in Word** (1 Jan), all 9 sections. Not ready to submit | Yellow parts still need the real cloud screenshots, test results and video link |
 | Video | **Not started** | Needs the full test to work first |
 
 ## Next actions (in order)
@@ -67,7 +70,7 @@ Last updated: 2 Jan 2027, 5:00 am (MY time). Read this first if you are picking 
 1. **Finish the model and do the jar tests.** Measure the tub's inside width first, because it decides how much water to pour.
 2. **Full test:** fast pour → siren and flag → dashboard shows EVACUATE → ACK → ALL-CLEAR. Save the lead time of every run.
 3. **Film the demo** while it works, then edit and upload.
-4. **Write the report.** Sections 2, 3, 4, 6 and 8 do not depend on test results, so start them now.
+4. **Finish the report.** Put in the real cloud and dashboard screenshots now, and the test results after step 2. Replace every yellow part, and both members read it and put it in their own words.
 
 **Most urgent risk:** time. The jar tests, the full test, the video and the report all have to be finished by 3 Jan.
 
@@ -98,16 +101,16 @@ These roles were confirmed on 27 Dec. **One person owns each half end to end.**
 | SDG 11 impact and innovation | 10 | Report sections 6 and 8 | A |
 | Video | 20 | The YouTube demo | B leads, A scripts |
 
-## 3. Timeline to 3 Jan 2027 (revised 1 Jan)
+## 3. Timeline to 3 Jan 2027 (revised 2 Jan)
 
 This replaces the 27 Dec timeline. It is a proposal, so change it to fit both members.
 
 | When | Member A | Member B | Joint checkpoint |
 |---|---|---|---|
-| 1 Jan, night | Create the VM, run `setup_vm.sh`, simulator → online dashboard | Finish the tub: make the hole, water-only test | Dashboard online |
-| 2 Jan, morning | Put both boards on Wi-Fi, check them on the dashboard | Jar tests: splash, slow pour, fast pour | Both boards show ONLINE |
+| 1 Jan, night | **Done:** VM, dashboard, both boards on Wi-Fi, Test siren | | Both boards show ONLINE |
+| 2 Jan, morning | Measure the tub, take dashboard screenshots for the report | Finish the tub: make the hole, water-only test. Then jar tests: splash, slow pour, fast pour | Model holds water and drips from the hole |
 | 2 Jan, afternoon | Record the dashboard, save the run data | Surge runs and false-alarm runs; film the demo | `docs/test_results.md` filled in with real numbers |
-| 2 Jan, night | Report sections 2, 4, 5, 6 and 8 | Report sections 3 and 7; edit and upload the video (unlisted) | Full draft and video link |
+| 2 Jan, night | Finish report sections 2, 4, 5, 6 and 8 | Finish report sections 3 and 7; edit and upload the video (unlisted) | Full draft and video link |
 | 3 Jan, morning | Proofread, check every link in a private window, push the final repo, tag `v1.0.0` | Same | Final PDF |
 | 3 Jan, midday | **Submit on eLEARN@USM**, well before the 11:59 pm deadline | | |
 

@@ -129,7 +129,7 @@ Simulator keys: `s` surge, `r` rain, `w` slow rise, `u`/`d` take the upstream/do
    To check the upstream board on its own first, without Wi-Fi or a broker, use the bench build: `pio run -e bench -t upload && pio device monitor`.
 4. Calibrate the strips before any measured run. Follow [`docs/calibration.md`](docs/calibration.md), then fit the tables with `tools/fit_calibration.py` and paste them into `firmware/upstream/include/calibration.h`.
 
-Pinned toolchain: `espressif32@6.9.0` (Arduino core 2.0.17), RTClib 2.1.4, ArduinoJson 7.2.1.
+PlatformIO pins `espressif32@6.9.0` (Arduino core 2.0.17), RTClib 2.1.4 and ArduinoJson 7.2.1, and the automatic build check uses that. **The boards that are online were flashed from Arduino IDE with Arduino-ESP32 core 3.0.5.** Use that version for a broker certificate issued for an IP address (see [`docs/deployment.md`](docs/deployment.md)).
 
 ## Deploying to Google Cloud
 Step-by-step guide: [`docs/deployment.md`](docs/deployment.md). In short: an e2-small Ubuntu 24.04 VM in `asia-southeast1` with a static IP, firewall open on 8883/80/443, then
@@ -147,7 +147,7 @@ python ../tools/check_firmware_detector.py             # compiles the C++ detect
 GitHub Actions (`.github/workflows/ci.yml`) runs both and builds both firmware projects on every push.
 
 ## Results, screenshots and video
-Results are labelled by where they came from. **Simulator / broker tests** (no hardware): surge to EVACUATE published by the broker in about 7 ms, and a 5.4 s lead time with a simulated 10 s travel time. These show the software path works; they are not field results. **Bench checks of each board** (1 Jan 2027, no Wi-Fi): every sensor and output works on the real hardware. **Bench hardware runs** are reported only from `experiments/validation/`, with min, mean and max lead time and the false-alarm count.
+Results are labelled by where they came from. **Simulator / broker tests** (no hardware): surge to EVACUATE published by the broker in about 7 ms, and a 5.4 s lead time with a simulated 10 s travel time. These show the software path works; they are not field results. **Bench checks of each board** (1 Jan 2027, no Wi-Fi): every sensor and output works on the real hardware. **First online run** (2 Jan 2027): both boards connected to the cloud server over a phone hotspot, a hand-dipped sensor raised EVACUATE, and the dashboard's Test siren button worked. Detection and lead time with the river model are not measured yet. **Bench hardware runs** are reported only from `experiments/validation/`, with min, mean and max lead time and the false-alarm count.
 
 * Test plan and result tables: [`docs/test_results.md`](docs/test_results.md) (filled in from `experiments/validation/` only).
 * Dashboard screenshot: *to be added* (`docs/img/dashboard.png`).
