@@ -29,7 +29,7 @@
 #define SERVO_WRITE(duty) ledcWrite(SERVO_CH, duty)
 #endif
 
-enum class Show { BOOT, NORMAL, WATCH, EVACUATE, OFFLINE };
+enum class Show { STARTING, NORMAL, WATCH, EVACUATE, OFFLINE };
 
 static ka::Mqtt mqtt;
 static Preferences prefs;
@@ -50,7 +50,7 @@ static bool upOnline = false;
 static bool acked = false;
 static uint32_t silenceUntil = 0, selfTestUntil = 0;
 static float wl3Cm = 0;
-static Show shown = Show::BOOT;
+static Show shown = Show::STARTING;
 
 static void topic(char* out, const char* suffix) { snprintf(out, 64, KA_ROOT "/%s/%s", KA_SITE, suffix); }
 
@@ -270,7 +270,7 @@ static void drive() {
         siren = now >= silenceUntil && (now % 600) < 400;  // 400 ms on / 200 ms off
         break;
       case Show::OFFLINE:
-      case Show::BOOT:
+      case Show::STARTING:
         r = (now / 500) % 2;
         y = !r;
         siren = (now % 60000) < 50;  // tiny chirp once a minute so silence is never "normal"
@@ -326,6 +326,8 @@ void setup() {
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   uint32_t start = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - start < 20000) { drive(); delay(20); }
+  Serial.printf("WiFi %s, IP %s\n", WiFi.status() == WL_CONNECTED ? "connected" : "NOT connected",
+                WiFi.localIP().toString().c_str());
   if (WiFi.status() == WL_CONNECTED) ka::startNtp(10000);
 
   static char clientId[32];

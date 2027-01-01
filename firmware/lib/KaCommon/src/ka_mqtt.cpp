@@ -61,6 +61,15 @@ void Mqtt::onEvent(void* arg, esp_event_base_t, int32_t id, void* data) {
       if (self->connected_) self->disconnectedAt_ = millis();
       self->connected_ = false;
       break;
+    case MQTT_EVENT_ERROR: {
+      // say why in plain words: this is the first thing to check when a node stays offline
+      int rc = ev->error_handle ? (int)ev->error_handle->connect_return_code : 0;
+      if (ev->error_handle && ev->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED)
+        Serial.printf("MQTT refused (code %d): check MQTT_USER and MQTT_PASS\n", rc);
+      else
+        Serial.println("MQTT cannot reach the server: check Wi-Fi, MQTT_URI, port 8883 and the certificate");
+      break;
+    }
     case MQTT_EVENT_DATA: {
       // Our messages are small; ignore fragments of anything larger than the buffer.
       if (ev->current_data_offset != 0 || ev->total_data_len > ev->data_len) break;

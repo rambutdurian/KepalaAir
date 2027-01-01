@@ -24,6 +24,7 @@ Keep a private note (not in this repo and not in a chat) for the **static IP**, 
 On the VM instances page, click **SSH** next to `kepalaair`. Then run these lines one at a time:
 
 ```bash
+sudo apt-get update && sudo apt-get install -y git openssl curl nano   # the minimal Ubuntu image has no git
 sudo git clone https://github.com/rambutdurian/KepalaAir.git /opt/kepalaair
 cd /opt/kepalaair
 sudo cp .env.example .env
@@ -100,7 +101,9 @@ In each board's `secrets.h`, fill in:
 
 `secrets.h` is git-ignored. Never commit it or send it in a chat. Never copy `ca.key` or `server.key` off the VM.
 
-Then upload the full firmware (not the bench build) to each board.
+Then upload the full firmware (not the bench build) to each board. Build it with Arduino-ESP32 **3.0.5** or newer: the broker certificate is issued for an IP address, and the older 2.0.17 core cannot check that kind of certificate.
+
+Clear any simulated alarm first (ACKNOWLEDGE, then ALL-CLEAR), or the real siren starts as soon as the board connects.
 
 ## 6. Update the VM after a code change
 
