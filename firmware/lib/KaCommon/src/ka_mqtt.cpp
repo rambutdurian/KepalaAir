@@ -4,10 +4,13 @@
 
 namespace ka {
 
+static const int TX_QUEUE_N = 16, TX_RESERVED = 4;
 static const char* kOffline = "{\"state\":\"offline\"}";
 
 bool Mqtt::begin(const MqttConfig& c) {
   rx_ = xQueueCreate(8, sizeof(MqttMsg));
+  tx_ = xQueueCreate(TX_QUEUE_N, sizeof(TxMsg));
+  if (!rx_ || !tx_) return false;
   disconnectedAt_ = millis();
 
   esp_mqtt_client_config_t cfg = {};
@@ -46,6 +49,7 @@ bool Mqtt::begin(const MqttConfig& c) {
   client_ = esp_mqtt_client_init(&cfg);
   if (!client_) return false;
   esp_mqtt_client_register_event(client_, (esp_mqtt_event_id_t)ESP_EVENT_ANY_ID, &Mqtt::onEvent, this);
+  if (xTaskCreate(&Mqtt::txTask, "mqtt_tx", 8192, this, 5, nullptr) != pdPASS) return false;
   return esp_mqtt_client_start(client_) == ESP_OK;
 }
 
@@ -89,10 +93,30 @@ void Mqtt::onEvent(void* arg, esp_event_base_t, int32_t id, void* data) {
 }
 
 bool Mqtt::publish(const char* topic, const char* payload, int qos, bool retain) {
-  if (!client_) return false;
-  if (qos == 0 && !connected_) return false;  // QoS0 while offline is pointless
-  int id = esp_mqtt_client_enqueue(client_, topic, payload, 0, qos, retain ? 1 : 0, qos > 0);
-  return id >= 0;
+  if (!client_ || !tx_) return false;
+  if (qos == 0 && !connected_) return false;              // QoS0 while offline is pointless
+  if (qos == 0 && room() <= TX_RESERVED) return false;    // keep places free for surge and status messages
+  if (strlen(topic) >= sizeof(MqttMsg::topic) || strlen(payload) >= sizeof(MqttMsg::payload)) return false;
+  TxMsg t;
+  strcpy(t.m.topic, topic);
+  strcpy(t.m.payload, payload);
+  t.qos = qos;
+  t.retain = retain;
+  return xQueueSend(tx_, &t, 0) == pdTRUE;
+}
+
+// esp_mqtt_client_publish() sends at once but can block on a bad link, so it runs in its own task and the
+// 10 Hz sampler never waits. esp_mqtt_client_enqueue() alone would wait for the MQTT task to wake up.
+void Mqtt::txTask(void* arg) {
+  Mqtt* self = static_cast<Mqtt*>(arg);
+  static TxMsg t;
+  for (;;) {
+    if (xQueueReceive(self->tx_, &t, portMAX_DELAY) != pdTRUE) continue;
+    if (self->connected_)
+      esp_mqtt_client_publish(self->client_, t.m.topic, t.m.payload, 0, t.qos, t.retain ? 1 : 0);
+    else if (t.qos > 0)
+      esp_mqtt_client_enqueue(self->client_, t.m.topic, t.m.payload, 0, t.qos, t.retain ? 1 : 0, true);
+  }
 }
 
 bool Mqtt::subscribe(const char* topic, int qos) {

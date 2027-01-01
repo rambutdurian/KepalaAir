@@ -286,7 +286,7 @@ void loop() {
     snprintf(buf, sizeof buf, "{\"state\":\"online\",\"fw\":\"%s\",\"boot_id\":\"%s\",\"ip\":\"%s\"}", __DATE__,
              bootId, WiFi.localIP().toString().c_str());
     mqtt.publish(tStatus, buf, 1, true);
-    Serial.println("MQTT connected");
+    Serial.printf("MQTT connected, Wi-Fi signal %d dBm\n", WiFi.RSSI());
   }
 
   Snapshot s;
@@ -305,20 +305,20 @@ void loop() {
     Buffered b = {nextSeq(), ka::utcMs(), ka::ntpSynced(), s};
     if (mqtt.connected()) {
       formatTelemetry(buf, sizeof buf, b.seq, b.ts, b.synced, s, false);
-      mqtt.publish(tTelemetry, buf, 0, false);
+      if (!mqtt.publish(tTelemetry, buf, 0, false)) bufferPush(b);
     } else {
       bufferPush(b);
     }
   }
   // flush the buffer a few messages per loop once we are back online
   if (mqtt.connected() && ringCount > 0) {
-    for (int i = 0; i < 5 && ringCount > 0; i++) {
+    for (int i = 0; i < 5 && ringCount > 0 && mqtt.room() > 10; i++) {  // leave room for live messages
       char buf[420];
       const Buffered& b = ring[ringHead];
       int n = formatTelemetry(buf, sizeof buf - 20, b.seq, b.ts, b.synced, b.s, true);
       // insert ,"replay":true before the closing brace
       if (n > 0 && n < (int)sizeof buf - 20) strcpy(buf + n - 1, ",\"replay\":true}");
-      mqtt.publish(tTelemetry, buf, 0, false);
+      if (!mqtt.publish(tTelemetry, buf, 0, false)) break;  // try again in the next loop
       ringHead = (ringHead + 1) % OFFLINE_BUFFER_N;
       ringCount--;
     }

@@ -351,7 +351,7 @@ void loop() {
     mqtt.subscribe(tTest, 1);
     publishStatus();
     if (latched && !arrivalReported) publishEvent(KA_EV_WARNING_ACTIVE, latchedEvent);  // let the cloud know
-    Serial.println("MQTT connected");
+    Serial.printf("MQTT connected, Wi-Fi signal %d dBm\n", WiFi.RSSI());
   }
   handleMessages();
   sampleWl3();

@@ -110,7 +110,7 @@ Three things are tracked **independently**, so the dashboard can show, for examp
 
 | Connectivity situation | Downstream output |
 |---|---|
-| Upstream offline (no heartbeat 6 s, or LWT) / downstream lost broker 8 s, while NORMAL or WATCH | Red + yellow alternating, single chirp per minute; dashboard shows "UPSTREAM OFFLINE – monitoring lost" |
+| Upstream offline (no heartbeat 6 s, or LWT) / downstream lost broker 8 s after the MQTT client notices the drop, which takes up to about 15 s with a 10 s keepalive, while NORMAL or WATCH | Red + yellow alternating, single chirp per minute; dashboard shows "UPSTREAM OFFLINE – monitoring lost" |
 | Any node offline while EVACUATE | EVACUATE output continues unchanged |
 | Reconnected | Re-sync the retained `alert` first; green only after a fresh NORMAL |
 

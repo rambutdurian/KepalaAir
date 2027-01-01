@@ -26,16 +26,19 @@ struct MqttConfig {
   const char* username;
   const char* password;
   const char* willTopic;  // retained {"state":"offline"} published by the broker if we vanish
-  int keepaliveS = 4;     // broker declares us dead after ~1.5 x keepalive
+  int keepaliveS = 10;    // broker declares us dead after ~1.5 x keepalive; 4 s dropped the link on a phone hotspot
 };
 
 class Mqtt {
  public:
   bool begin(const MqttConfig& cfg);
   bool connected() const { return connected_; }
-  // Non-blocking. QoS1 messages are kept in the outbox and resent after a reconnect.
+  // Non-blocking: the message is handed to a sender task. Returns false if it was not accepted.
+  // QoS1 messages are kept in the outbox and resent after a reconnect.
   bool publish(const char* topic, const char* payload, int qos = 0, bool retain = false);
   bool subscribe(const char* topic, int qos = 1);
+  // Free places in the send queue (used to pace the replay of buffered telemetry).
+  int room() const { return tx_ ? (int)uxQueueSpacesAvailable(tx_) : 0; }
   // Pops one received message (returns false if none). Call from loop().
   bool poll(MqttMsg& out);
   // Set by the event handler; read + cleared by loop() to (re)send status/subscriptions.
@@ -43,9 +46,16 @@ class Mqtt {
   uint32_t disconnectedSinceMs() const { return connected_ ? 0 : disconnectedAt_; }
 
  private:
+  struct TxMsg {
+    MqttMsg m;
+    int qos;
+    bool retain;
+  };
+  static void txTask(void* arg);
   static void onEvent(void* arg, esp_event_base_t base, int32_t id, void* data);
   esp_mqtt_client_handle_t client_ = nullptr;
   QueueHandle_t rx_ = nullptr;
+  QueueHandle_t tx_ = nullptr;
   volatile bool connected_ = false;
   volatile bool justConnected_ = false;
   volatile uint32_t disconnectedAt_ = 0;
