@@ -116,7 +116,7 @@ Three things are tracked **independently**, so the dashboard can show, for examp
 
 * **EVACUATE is latched.** It only returns to NORMAL when a ranger presses ALL-CLEAR, after a confirmation dialog, with both nodes online and the upstream level near baseline for ≥ 60 s. Water dropping once is not proof of safety, because a second surge often follows.
 * **ACK** only means "a ranger is responding": the status LED turns on, and the siren and red LEDs **keep going**.
-* **Starting thresholds (model scale, calibrate on 20–24 Dec):** `R_WATCH` = 0.2 cm/s, `R_EVAC` = 1.0 cm/s, `L_WATCH` = 3 cm. Also compare slope windows of 0.5 / 1.0 / 1.5 s and median-of-3 vs median-of-5, then pick the fastest setting that rejects splashes.
+* **Starting thresholds (model scale, to be confirmed in the jar tests):** `R_WATCH` = 0.2 cm/s, `R_EVAC` = 1.0 cm/s, `L_WATCH` = 3 cm. Also compare slope windows of 0.5 / 1.0 / 1.5 s and median-of-3 vs median-of-5, then pick the fastest setting that rejects splashes.
 * **Calibration and validation are separate.** Fix the thresholds from calibration runs (5 slow pours, 5 surges, 5 splashes, 5 sustained high-water, 5 sensor disconnections). Then **freeze them** and report results on a new set of validation runs. Reporting accuracy on the same runs used to pick the thresholds would make the results look better than they are.
 
 ## 5. Measuring lead time and latency
@@ -170,7 +170,7 @@ Plain (non-time-series) collections are used, because MongoDB does not allow uni
 * MongoDB and plain MQTT 1883 are not exposed to the internet.
 * **Disclaimer:** KepalaAir is an educational prototype, not a certified warning system. Real-world lead time depends on river geometry, distance between nodes and connectivity. Remote waterfalls often lack Wi-Fi/4G, so a field version would need LoRa or cellular backhaul and field validation.
 
-## 10. Design review log (8 Dec 2026)
+## 10. Design review log (from 8 Dec 2026)
 
 The first draft was reviewed by the team before coding. Changes made (useful for the report's "design iteration" discussion):
 
@@ -189,3 +189,5 @@ The first draft was reviewed by the team before coding. Changes made (useful for
 | Lead time depended on two clocks | Lead time measured on the downstream monotonic clock only |
 | Strict WL2 agreement delays detection | WL2 confirmation window + very-fast-rise override |
 | Thresholds tested on the same runs that set them | Separate calibration and validation runs |
+| First run on the real board (1 Jan 2027): dry strips read about 45 mV, which counted as water on WL2 and gave a false WATCH | A strip below 0.4 cm counts as dry, and WL2 is ignored while WL1 is below 1.5 cm. WL2 is added on top of WL1, so the level has no jump where the strips overlap |
+| Single ADC readings moved by about 150 mV in still water | Each sample is the average of 20 readings, 1 ms apart (spread now about 10 mV) |

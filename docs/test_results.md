@@ -1,4 +1,24 @@
-# Test results (fill in during 25–28 Dec)
+# Test results
+
+Sections A to C are still empty because those tests have not been run. Fill them in with real numbers only.
+
+## 0. Bench checks of each board (1 Jan 2027, no Wi-Fi, no cloud)
+
+These show that the wiring and each part work. They are not surge or lead-time results.
+
+| Board | Check | Result |
+|---|---|---|
+| Upstream | Both strips dry | 42 to 52 mV, 0.0 cm, state NORMAL |
+| Upstream | WL1 held in water | 1039 to 1049 mV (spread about 10 mV) |
+| Upstream | Rain plate dry, then wet | 3059 mV (0%), then about 1400 to 1460 mV (73 to 76%) |
+| Upstream | DS3231 clock | Counts up; time not set yet |
+| Downstream | Red, yellow and green LED, siren, servo flag, all together | All work |
+| Downstream | MANUAL button | Detected |
+| Downstream | WL3 dry, then dipped | 0 to 131 mV (dry), then 1214 to 1647 mV (WET) |
+
+**Problem found and fixed:** on the first run the upstream board showed WATCH with everything dry. A dry strip reads about 45 mV, and the detector counted that as water on WL2, which added 3 cm to the level. The detector now ignores a strip below 0.4 cm, and ignores WL2 while WL1 is below 1.5 cm. Three new test vectors cover this.
+
+## Validation setup
 
 Firmware commit used for validation: `________` (thresholds frozen in `config.h`)
 Model: channel length ___ m, slope ___, distance upstream→picnic probe ___ m.
@@ -41,5 +61,5 @@ Summary: detected __/__ surges; median latency ___ ms (min ___, max ___); median
 
 ## D. Automated tests
 
-`cd cloud && python -m pytest -q ../tests` → __ passed (CI badge in README)
-`python tools/check_firmware_detector.py` → all vectors PASS
+`cd cloud && python -m pytest -q ../tests` → 32 passed (1 Jan 2027)
+`python tools/check_firmware_detector.py` → all 9 vectors PASS (1 Jan 2027)

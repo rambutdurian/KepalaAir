@@ -57,6 +57,8 @@ class DetectorParams:
     override_factor: float = 2.0    # rise >= 2 x R_EVAC skips WL2 confirmation
     wl2_offset_cm: float = 3.0      # WL2 bottom edge above WL1 bottom edge
     wl1_full_cm: float = 3.8        # WL1 reading treated as "full"
+    wl_wet_cm: float = 0.4          # below this a strip counts as dry
+    wl1_min_for_wl2_cm: float = 1.5 # WL2 only adds to the level when WL1 is at least this deep
 
 
 class SurgeDetector:
@@ -73,9 +75,11 @@ class SurgeDetector:
         self.rise_cms = 0.0
 
     def combined_level(self, wl1_cm: float, wl2_cm: float) -> float:
-        if wl2_cm > 0.05 or wl1_cm >= self.p.wl1_full_cm:
-            return max(wl1_cm, self.p.wl2_offset_cm + wl2_cm)
-        return wl1_cm
+        # A wet WL2 above a shallow WL1 is a splash or a wiring fault. WL2 is added on top of WL1, so
+        # the level has no step if WL1 reads low when the water reaches WL2.
+        if wl2_cm < self.p.wl_wet_cm or wl1_cm < self.p.wl1_min_for_wl2_cm:
+            return wl1_cm
+        return max(wl1_cm, min(wl1_cm, self.p.wl2_offset_cm) + wl2_cm)
 
     def step(self, wl1_cm: float, wl2_cm: float) -> str | None:
         """Feed one 100 ms sample (already in cm). Returns 'WL2', 'OVERRIDE' or None."""

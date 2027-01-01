@@ -48,7 +48,7 @@ WL1 + WL2 strips, rain, RTC             Mosquitto  (TLS 8883, passwords, ACL)   
   │                                       └── Flask API + SSE ── nginx ── dashboard   │
   └── fast path: surge relayed directly to the downstream node ───────────────────────┘
 ```
-* **Hazard state:** NORMAL → WATCH (rain, or a slow rise) → EVACUATE (fast rise confirmed). Connectivity (online/offline per node) and the ranger's acknowledgement are tracked separately from the hazard. See the state diagram in `docs/img/alert_state_machine.png`.
+* **Hazard state:** NORMAL → WATCH (rain, or a slow rise) → EVACUATE (fast rise confirmed). Connectivity (online/offline per node) and the ranger's acknowledgement are tracked separately from the hazard. See the state diagram in `docs/img/alert_state_machine.svg`.
 * **Timing:** heartbeats every 2 s, cloud watchdog 6 s, downstream failsafe 8 s.
 * **Protocol:** every topic, payload and rule is listed in [`docs/mqtt_protocol.md`](docs/mqtt_protocol.md).
 * **Design reasoning:** see [`docs/architecture.md`](docs/architecture.md), including the design review log.
@@ -81,7 +81,7 @@ Full GPIO tables, wiring diagrams, component justification and the shopping list
 
 Both nodes use a Cytron Maker Feather AIoT S3. A printable version with a wire-by-wire checklist is in [`docs/wiring_guide.pdf`](docs/wiring_guide.pdf).
 
-The bench river model (a jar with one hole on a stack of books, falling into a picnic tray) has a one-page plan with an empty test table in [`docs/simple_model.pdf`](docs/simple_model.pdf). It is designed but not built yet.
+The bench river model (a jar with one hole on a stack of books, falling into a picnic tray) has a one-page plan with an empty test table in [`docs/simple_model.pdf`](docs/simple_model.pdf). It is being built; no jar tests have been run yet.
 
 ![River model](docs/img/simple_model.svg)
 
@@ -126,6 +126,7 @@ Simulator keys: `s` surge, `r` rain, `w` slow rise, `u`/`d` take the upstream/do
    cd firmware/upstream   && pio run -t upload && pio device monitor
    cd firmware/downstream && pio run -t upload && pio device monitor
    ```
+   To check the upstream board on its own first, without Wi-Fi or a broker, use the bench build: `pio run -e bench -t upload && pio device monitor`.
 4. Calibrate the strips before any measured run. Follow [`docs/calibration.md`](docs/calibration.md), then fit the tables with `tools/fit_calibration.py` and paste them into `firmware/upstream/include/calibration.h`.
 
 Pinned toolchain: `espressif32@6.9.0` (Arduino core 2.0.17), RTClib 2.1.4, ArduinoJson 7.2.1.
@@ -146,7 +147,7 @@ python ../tools/check_firmware_detector.py             # compiles the C++ detect
 GitHub Actions (`.github/workflows/ci.yml`) runs both and builds both firmware projects on every push.
 
 ## Results, screenshots and video
-Results are labelled by where they came from. **Simulator / broker tests** (no hardware): surge to EVACUATE published by the broker in about 7 ms, and a 5.4 s lead time with a simulated 10 s travel time. These show the software path works; they are not field results. **Bench hardware runs** are reported only from `experiments/validation/`, with min, mean and max lead time and the false-alarm count.
+Results are labelled by where they came from. **Simulator / broker tests** (no hardware): surge to EVACUATE published by the broker in about 7 ms, and a 5.4 s lead time with a simulated 10 s travel time. These show the software path works; they are not field results. **Bench checks of each board** (1 Jan 2027, no Wi-Fi): every sensor and output works on the real hardware. **Bench hardware runs** are reported only from `experiments/validation/`, with min, mean and max lead time and the false-alarm count.
 
 * Test plan and result tables: [`docs/test_results.md`](docs/test_results.md) (filled in from `experiments/validation/` only).
 * Dashboard screenshot: *to be added* (`docs/img/dashboard.png`).
@@ -154,7 +155,7 @@ Results are labelled by where they came from. **Simulator / broker tests** (no h
 
 ## Limitations
 * This is a **classroom prototype on a bench-scale river model**. It is not a certified warning system and must not be relied on for real safety decisions.
-* Resistive water-level strips corrode and drift. A real deployment would use a pressure or ultrasonic/radar level sensor.
+* Resistive water-level strips corrode and drift, and their output flattens above about 1 cm of water, so the cm values are approximate. The current calibration table is provisional. A real deployment would use a pressure or ultrasonic/radar level sensor.
 * The upstream node needs Wi-Fi. A real site would use LoRa or cellular, and the fast path would need a link that does not depend on the internet.
 * Thresholds are tuned on our model and would need re-tuning for each real river.
 

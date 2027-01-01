@@ -33,8 +33,11 @@ float SurgeDetector::slope(const float* ring, int head, int n, float dtS) {
 }
 
 float SurgeDetector::combined(float wl1, float wl2) const {
-  if (wl2 > 0.05f || wl1 >= WL1_FULL_CM) return fmaxf(wl1, WL2_OFFSET_CM + wl2);
-  return wl1;
+  // Water reaches WL2 only after WL1 is nearly covered, so a wet WL2 above a shallow WL1 is a splash
+  // or a wiring fault (reported as WL_ORDER) and is ignored. WL2 is added on top of WL1 instead of
+  // replacing it, so the level has no step if WL1 reads low when the water reaches WL2.
+  if (wl2 < WL_WET_CM || wl1 < WL1_MIN_FOR_WL2_CM) return wl1;
+  return fmaxf(wl1, fminf(wl1, WL2_OFFSET_CM) + wl2);
 }
 
 SurgeDetector::Trigger SurgeDetector::step(float wl1Cm, float wl2Cm) {

@@ -3,6 +3,18 @@
 The thresholds in `firmware/upstream/include/config.h` are starting values. This page turns
 them into **measured** values and produces the evidence tables for the report.
 
+**Status on 1 Jan 2027:** `calibration.h` holds a provisional table from one set of bench dips (tap water). Readings used:
+
+| Depth | WL1 mV | WL2 mV | Note |
+|---|---|---|---|
+| Dry | 45 | 45 | |
+| 1 cm | 900 | 1265 | |
+| 2 cm | 1095 | 1355 | |
+| 3 cm | 1240 (estimated) | 1475 | WL1 measured about 1120, hardly above its 2 cm value, so a midpoint was used |
+| 4 cm | 1385 | 1583 | Fully dipped, taken as the 4 cm of stripes |
+
+The depths for 1 to 3 cm were worked out from the order of the readings, not written down at the time, and a second full dip read lower (about 1130 and 1270 mV). Treat the cm values as approximate, and repeat section 1 if there is time. Say this in the report.
+
 ## 1. Water-level strips (ADC mV → cm)
 
 1. Mount WL1 and WL2 as in `docs/hardware.md` §5.2, and use the ruler they are fixed to for the depth, counting from the bottom edge of WL1.
@@ -13,9 +25,9 @@ them into **measured** values and produces the evidence tables for the report.
 6. `python tools/fit_calibration.py experiments/calibration/cal_wl.log experiments/calibration/depths.txt` and paste the output into `calibration.h`.
 7. Repeat the whole thing once more on another day. If the two tables differ by more than about 0.3 cm, the strips are corroding or the water conductivity changed, so note it in the report as a limitation.
 
-**WL3 (downstream):** only the dry/wet threshold matters. Read the mV value dry and just touching water, then set `WL3_WET_MV` halfway between them.
+**WL3 (downstream):** only the dry/wet threshold matters. Read the mV value dry and just touching water, then set `WL3_WET_MV` halfway between them. Bench readings on 1 Jan: 0 to 131 mV dry, 1214 mV and above when dipped, so the current 600 mV is a safe choice.
 
-**Raindrop module:** read the mV value with the plate dry and fully wet, then set `RAIN_DRY_MV` and `RAIN_WET_MV`.
+**Raindrop module:** read the mV value with the plate dry and fully wet, then set `RAIN_DRY_MV` and `RAIN_WET_MV`. Bench readings on 1 Jan: 3059 mV dry (0%), about 1400 to 1460 mV wet (73 to 76%).
 
 ## 2. Detection thresholds (calibration runs)
 
@@ -24,8 +36,8 @@ Record **5 runs of each** with the serial log and the dashboard running. Save ea
 
 | Run type | How | Expected |
 |---|---|---|
-| Slow pour | pour 200 mL steadily over 10 to 15 s | rise 0.1–0.4 cm/s, no surge |
-| Sudden surge | pour 600 mL from a jug in about 2 s | surge detected |
+| Slow pour | pour 200 mL steadily over 10 to 15 s (12 cm jar; see `docs/hardware.md` §5.5 for wider ones) | rise 0.1–0.4 cm/s, no surge |
+| Sudden surge | pour 600 mL from a jug in about 2 s (12 cm jar) | surge detected |
 | Splash | flick water at the strips, no level change | no surge |
 | Sustained high water | fill slowly to 3+ cm and hold | WATCH, no surge |
 | Sensor disconnection | pull WL2's signal wire during a run | `sensor_fault` in heartbeat, no false surge |

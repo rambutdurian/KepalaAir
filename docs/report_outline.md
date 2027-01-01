@@ -227,6 +227,8 @@ Fill this in from `docs/test_results.md`. **Use validation runs only, never the 
 - Channel dimensions, sensor positions, distance between nodes, surge volume, number of runs.
 - **Ground truth:** what counts as a surge and as arrival (e.g. WL3 crossing its wet threshold), defined before testing.
 - Calibration procedure, kept separate from the validation results.
+- **Bench checks and the false WATCH:** use `docs/test_results.md` section 0. Finding a bug on real hardware, fixing it and adding test vectors for it is good evidence of the engineering process.
+- State that the strip calibration is provisional and approximate, unless it is repeated.
 
 ### 7.2 Detection results
 

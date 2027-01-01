@@ -22,6 +22,14 @@
 #include "ka_time.h"
 #include "secrets.h"
 
+// Bench test build (pio run -e bench): no Wi-Fi, no broker. Readings go to the serial monitor
+// and the LED shows the local state, so the node can be checked on its own.
+#ifdef KA_BENCH
+static const bool BENCH = true;
+#else
+static const bool BENCH = false;
+#endif
+
 static ka::Mqtt mqtt;
 static RTC_DS3231 rtc;
 static bool rtcOk = false;
@@ -36,6 +44,7 @@ static char tTelemetry[64], tSurge[64], tHeartbeat[64], tStatus[64];
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 struct Snapshot {
   float wl1, wl2, level, rise;
+  float mv1, mv2, mvRain;  // raw readings, printed by the bench build
   int rainPct;
   bool watch;
   const char* watchReason;
@@ -116,7 +125,13 @@ static void samplerTask(void*) {
     digitalWrite(PIN_WL2_PWR, HIGH);
     digitalWrite(PIN_RAIN_PWR, HIGH);
     vTaskDelay(pdMS_TO_TICKS(SENSOR_SETTLE_MS));
-    float mv1 = readMv(PIN_WL1_SIG), mv2 = readMv(PIN_WL2_SIG), mvRain = readMv(PIN_RAIN_SIG);
+    float mv1 = 0, mv2 = 0, mvRain = 0;  // averaged: single readings move by about 150 mV in still water
+    for (int i = 0; i < ADC_AVG_N; i++) {
+      mv1 += readMv(PIN_WL1_SIG) / ADC_AVG_N;
+      mv2 += readMv(PIN_WL2_SIG) / ADC_AVG_N;
+      mvRain += readMv(PIN_RAIN_SIG) / ADC_AVG_N;
+      vTaskDelay(pdMS_TO_TICKS(1));
+    }
     digitalWrite(PIN_WL1_PWR, LOW);
     digitalWrite(PIN_WL2_PWR, LOW);
     digitalWrite(PIN_RAIN_PWR, LOW);
@@ -158,7 +173,7 @@ static void samplerTask(void*) {
     // sensor fault checks
     const char* fault = nullptr;
     if (mv1 > ADC_RAIL_MV || mv2 > ADC_RAIL_MV) fault = "ADC_RAIL";
-    bool orderBad = det.wl2Filtered() > 0.3f && det.wl1Filtered() < 0.1f;
+    bool orderBad = det.wl2Filtered() >= WL_WET_CM && det.wl1Filtered() < WL_WET_CM;
     orderFaultSince = orderBad ? (orderFaultSince ? orderFaultSince : now) : 0;
     if (orderFaultSince && now - orderFaultSince >= FAULT_ORDER_MS) fault = "WL_ORDER";
 
@@ -167,6 +182,9 @@ static void samplerTask(void*) {
     snap.wl2 = det.wl2Filtered();
     snap.level = det.levelCm();
     snap.rise = det.riseCms();
+    snap.mv1 = mv1;
+    snap.mv2 = mv2;
+    snap.mvRain = mvRain;
     snap.rainPct = rain;
     bool holdWatch = watchLast && now - watchLast < WATCH_HOLD_MS;
     snap.watch = holdWatch;
@@ -227,7 +245,8 @@ void setup() {
   topic(tStatus, KA_T_UP_STATUS);
   Serial.printf("\nKepalaAir upstream, boot_id %s, site %s\n", bootId, KA_SITE);
 
-  connectWifi();
+  if (BENCH) Serial.println("BENCH TEST build: Wi-Fi and MQTT are off");
+  else connectWifi();
   setupTime();
 
   static char clientId[32];
@@ -239,10 +258,22 @@ void setup() {
   cfg.username = MQTT_USER;
   cfg.password = MQTT_PASS;
   cfg.willTopic = tStatus;
-  if (!mqtt.begin(cfg)) Serial.println("MQTT init failed");
+  if (!BENCH && !mqtt.begin(cfg)) Serial.println("MQTT init failed");
 
   // the sampler gets its own task so Wi-Fi / MQTT work never delays a sample
   xTaskCreatePinnedToCore(samplerTask, "sampler", 6144, nullptr, 5, nullptr, 1);
+}
+
+// --------------------------------------------------------------------------- bench test output
+static void printBench(const Snapshot& s) {
+  char clock[24] = "NOT FOUND";
+  if (rtcOk) {
+    DateTime t = rtc.now();
+    snprintf(clock, sizeof clock, "%02d:%02d:%02d%s", t.hour(), t.minute(), t.second(), rtc.lostPower() ? " (not set)" : "");
+  }
+  Serial.printf("WL1 %4.0f mV %.1f cm | WL2 %4.0f mV %.1f cm | rain %4.0f mV %3d%% | rise %5.2f cm/s | clock %s | %s%s%s\n",
+                s.mv1, s.wl1, s.mv2, s.wl2, s.mvRain, s.rainPct, s.rise, clock, s.watch ? KA_WATCH : KA_NORMAL,
+                s.fault ? " | FAULT " : "", s.fault ? s.fault : "");
 }
 
 // --------------------------------------------------------------------------- loop: reporting + UI
@@ -265,7 +296,10 @@ void loop() {
 
   // telemetry (buffer it in RAM while offline; replayed later with "replay":true, never acted on)
   uint32_t period = now < fastUntil ? TELEMETRY_FAST_MS : TELEMETRY_MS;
-  if (!calMode && now - lastTel >= period) {
+  if (BENCH && !calMode && now - lastTel >= TELEMETRY_MS) {
+    lastTel = now;
+    printBench(s);
+  } else if (!BENCH && !calMode && now - lastTel >= period) {
     lastTel = now;
     char buf[400];
     Buffered b = {nextSeq(), ka::utcMs(), ka::ntpSynced(), s};
@@ -290,7 +324,7 @@ void loop() {
     }
   }
 
-  if (now - lastHb >= HEARTBEAT_MS) {
+  if (!BENCH && now - lastHb >= HEARTBEAT_MS) {
     lastHb = now;
     char buf[300];
     float vbat = analogReadMilliVolts(PIN_VBAT) / VBAT_DIVIDER / 1000.0f;
@@ -320,7 +354,7 @@ void loop() {
 
   // status LED
   if (calMode) rgb(30, 30, 30);
-  else if (!mqtt.connected()) rgb(0, 0, (now / 250) % 2 ? 40 : 0);
+  else if (!BENCH && !mqtt.connected()) rgb(0, 0, (now / 250) % 2 ? 40 : 0);
   else if (now < surgeFlashUntil) rgb((now / 100) % 2 ? 60 : 0, 0, 0);
   else if (ringCount > 0) rgb((now / 150) % 2 ? 30 : 0, 0, 30);
   else if (s.watch) rgb(40, 25, 0);

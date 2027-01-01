@@ -22,6 +22,7 @@
 // ---------------------------------------------------------------- sampling
 #define SAMPLE_PERIOD_MS   100   // 10 Hz
 #define SENSOR_SETTLE_MS   5     // after powering the strips, before reading
+#define ADC_AVG_N          20    // readings averaged per sample, 1 ms apart (20 ms = one 50 Hz mains cycle)
 #define MEDIAN_N           5     // try 3 vs 5 during calibration
 #define WINDOW_N           10    // slope window: 10 x 100 ms = 1.0 s (try 5 / 10 / 15)
 
@@ -33,6 +34,8 @@
 #define OVERRIDE_FACTOR    2.0f  // rise >= 2 x R_EVAC skips WL2 confirmation
 #define WL2_OFFSET_CM      3.0f  // WL2 bottom edge above WL1 bottom edge
 #define WL1_FULL_CM        3.8f  // WL1 reading treated as "full"
+#define WL_WET_CM          0.4f  // below this a strip counts as dry (a damp strip can read about 0.3)
+#define WL1_MIN_FOR_WL2_CM 1.5f  // WL2 only adds to the level when WL1 is at least this deep
 #define SURGE_COOLDOWN_MS  60000 // one surge event per minute max
 
 // ---------------------------------------------------------------- WATCH rule (sent as local_state in telemetry)

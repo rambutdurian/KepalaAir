@@ -40,6 +40,12 @@ def ramp(start, rate_cms, seconds, base=0.5, pre=30, post=30):
     return lv
 
 
+def dry_strips(n=100, seed=2):
+    """Dry strips on the bench read 24-51 mV, about 0.03-0.064 cm with the starting table."""
+    rnd = random.Random(seed)
+    return [[round(rnd.uniform(0.03, 0.064), 3), round(rnd.uniform(0.045, 0.064), 3)] for _ in range(n)]
+
+
 cases = [
     ("flat_calm", trace([0.5] * 80), "no rise"),
     ("slow_pour_0p2", trace(ramp(0.5, 0.2, 8)), "slow rise like rain -> WATCH material, never EVACUATE"),
@@ -47,6 +53,10 @@ cases = [
     ("surge_1p5_reaches_wl2", trace(ramp(0.5, 1.5, 4)), "moderate surge, confirmed when WL2 starts rising"),
     ("surge_4p0_override", trace(ramp(0.5, 4.0, 1.5)), "very fast surge -> override without waiting for WL2"),
     ("moderate_rise_below_wl2", trace(ramp(0.5, 1.4, 1.2)), "1.4 cm/s for 1.2 s, never reaches WL2 -> no trigger (documented limitation)"),
+    ("dry_strips_noise", dry_strips(), "both strips dry: the small dry reading must not count as water on WL2"),
+    ("splash_stays_on_wl2", [[0.5, 0.05]] * 40 + [[0.5, 1.2]] * 40, "drops left on WL2 while WL1 is shallow -> no trigger"),
+    ("wl1_reads_low_at_wl2", [[2.0, 0.0]] * 40 + [[2.0, round(0.02 * i, 3)] for i in range(50)],
+     "slow fill, WL1 stuck at 2 cm when the water reaches WL2 -> no jump in level, no trigger"),
 ]
 
 out = {"params": P.__dict__, "cases": []}

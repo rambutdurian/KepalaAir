@@ -9,7 +9,7 @@
 | Qty | Component | Role | Status |
 |---|---|---|---|
 | 1 | Cytron Maker Feather AIoT S3 (ESP32-S3) | Upstream controller, edge rise-rate detection, Wi-Fi/MQTT | owned |
-| 2 | Analog water-level sensor strip (S / + / –) | WL1 + WL2, stacked 3 cm apart: level, rise rate, cross-check | **buy** |
+| 2 | Analog water-level sensor strip (S / + / –) | WL1 + WL2, stacked 3 cm apart: level, rise rate, cross-check | owned |
 | 1 | Raindrop sensor module (LM393 board + rain plate) | Rain context for the WATCH level | owned |
 | 1 | DS3231 RTC module + CR2032 | Timestamps when NTP is unavailable, offline queue | owned |
 | – | Onboard RGB LED (GPIO46), buzzer (GPIO12), user button (GPIO3), battery monitor (GPIO13) | Status colour, local beep, calibrate button, battery in heartbeat | onboard |
@@ -19,12 +19,12 @@
 | Qty | Component | Role | Status |
 |---|---|---|---|
 | 1 | Cytron Maker Feather AIoT S3 (second board) | Downstream controller | owned |
-| 1 | Analog water-level sensor strip | WL3: timestamps surge arrival for the lead-time measurement | **buy** |
+| 1 | Analog water-level sensor strip | WL3: timestamps surge arrival for the lead-time measurement | owned |
 | 1 | Active buzzer | Evacuation siren | owned |
-| 1 | S9013 NPN transistor + 1 kΩ resistor | Drives the buzzer from 5 V (louder, protects the GPIO). An S8050 has the same leg order (E, B, C) and also works | S9013 bought; resistor **buy** if not in the kit |
+| 1 | S9013 NPN transistor + 1 kΩ resistor | Drives the buzzer from 5 V (louder, protects the GPIO). An S8050 has the same leg order (E, B, C) and also works | owned |
 | 3 | Red, yellow, green LEDs + 3 × 220 Ω | Alert level display | owned |
 | 1 | SG90 micro servo | Raises the "GET OUT OF THE WATER" flag | owned |
-| 1 | 470 µF 50 V electrolytic capacitor | Smooths servo current spikes. Any rating of 10 V or more works | **buy** (cents) |
+| 1 | 470 µF 50 V electrolytic capacitor | Smooths servo current spikes. Any rating of 10 V or more works | owned |
 | 1 | Push button | BTN_MANUAL (BTN_TEST is the onboard user button) | owned |
 | 1 | Second 5 V supply (2nd power-bank output or 4×AA holder) | Servo power | owned |
 | – | Breadboard, jumper wires, multimeter | Prototyping and checks | owned |
@@ -130,7 +130,7 @@ Printable version with a tick-off list: [`wiring_guide.pdf`](wiring_guide.pdf). 
 3. Connect the servo supply GND to the ESP32 GND. Without this the servo will jitter or the ESP32 will reset.
 4. Glue a paper flag to the servo horn; calibrate the down/up angles in firmware.
 
-### 5.4 Calibration (do this with the real channel, 20–24 Dec)
+### 5.4 Calibration (do this with the real model)
 1. Hold the user button for 3 s to enter calibration mode (the RGB LED turns white).
 2. Lower water level in 0.5 cm steps (mark a ruler on the channel wall). At each step press the button; the firmware logs the raw ADC values of WL1/WL2 over serial.
 3. Paste the table into `firmware/upstream/include/calibration.h`. The firmware converts readings by piecewise-linear interpolation.
@@ -142,7 +142,7 @@ Print [simple_model.pdf](simple_model.pdf). It has the drawing, the steps and an
 
 ![Simple river model](img/simple_model.svg)
 
-A round clear jar on 10 cm of books is the upstream river. Water leaves through one 10 mm hole and falls into a food tray, which is the picnic spot. The small hole holds the water back, so the level climbs fast and there is still time to warn before the tray rises. A 3D file is in [models/simple_model.stl](models/simple_model.stl). It has not been built yet.
+A round clear jar on 10 cm of books is the upstream river. Water leaves through one 10 mm hole and falls into a food tray, which is the picnic spot. The small hole holds the water back, so the level climbs fast and there is still time to warn before the tray rises. A 3D file is in [models/simple_model.stl](models/simple_model.stl). It is being built with a round clear tub that looks wider than the plan. The jar tests have not been done yet.
 
 | Box | Inside (dry) | Outside |
 |---|---|---|
@@ -152,9 +152,17 @@ A round clear jar on 10 cm of books is the upstream river. Water leaves through 
 Only the sensing strips and the rain plate get wet. Keep both boxes behind the model and raised, let each wire hang in a low loop before it goes in, and use a battery or power bank near the water, not a mains plug.
 
 * **Jar (upstream):** 11 to 13 cm wide, about 15 cm tall. The middle of the hole is 15 mm above the inside floor. Fill the jar until it drips from the hole before each test.
-* **Strips:** WL1 and WL2 go on the front and back of one 15 cm ruler that stands in the jar. Bottom edges at 5 mm and 35 mm, so the 3 cm offset in `config.h` holds. Cover the pins and solder with hot glue.
+* **Strips:** WL1 and WL2 go on the front and back of one 15 cm ruler that stands in the jar. Bottom edges at 5 mm and 35 mm, so the 3 cm offset in `config.h` holds. Cover the pins and small parts with hot glue, or wrap them tightly in cling film and seal with waterproof tape. Leave the 4 cm of stripes uncovered.
 * **Tray (downstream):** 1 cm of normal water. WL3's bottom edge is 15 mm above the tray floor. A wet sponge where the water lands stops splashes.
-* **Surge:** pour by hand, 600 mL from a jug in about 2 s. **Slow pour:** 200 mL over 10 to 15 s.
+* **Surge:** pour by hand, 600 mL from a jug in about 2 s. **Slow pour:** 200 mL over 10 to 15 s. These amounts are for a 12 cm jar. A wider one needs more water for the same rise:
+
+  | Inside width | Slow pour (10 to 15 s) | Fast pour (about 2 s) |
+  |---|---|---|
+  | 12 cm | 200 mL | 600 mL |
+  | 15 cm | 300 mL | 900 mL |
+  | 18 cm | 450 mL | 1.3 L |
+  | 20 cm | 550 mL | 1.6 L |
+
 * Expected from the detection code and simple flow formulas (not measured yet): the surge lifts the jar water to about 6 cm, is detected about 1 s after pouring starts, and wets WL3 about 6 to 7 s after that. The slow pour stays below 0.3 cm/s, so no surge. Replace these with your own measurements.
 * Put the upstream node out of camera view at first, then pan to it; this shows "out of sight" visually.
 
@@ -162,19 +170,21 @@ The earlier zigzag river ([river_model.pdf](river_model.pdf)) is optional and ta
 
 ## 6. Shopping list (about RM16 to RM20)
 
+All the electronic parts have been bought. The list stays here as the cost record. The prices are estimates, so replace them with the receipt prices in the report.
+
 | Item | Qty | Est. unit price | Est. total | Where |
 |---|---|---|---|---|
 | Analog water-level sensor strip (the red "Water Level Sensor" with S/+/– pins) | 3 | RM3–6 | RM15 | Myduino lists it at RM5.90; Shopee is often cheaper |
 | S9013 NPN transistor (bought) | 2 (1 spare) | RM0.20 | RM0.40 | Any electronics shop |
 | 470 µF 50 V electrolytic capacitor | 1 | RM0.50 | RM0.50 | |
-| 1 kΩ resistor (if not in the kit) | 2 | RM0.10 | RM0.20 | |
+| 1 kΩ resistor | 2 | RM0.10 | RM0.20 | |
 | **Subtotal (electronics)** | | | **≈ RM16** | |
 | Model materials: round clear food jar, food tray, sponge, 15 cm ruler, books, plastic bag, tape or hot glue, paper flag | – | recycled | RM0–4 | Home / kedai RM2 |
 | **Total** | | | **≈ RM16–20** | |
 
 Prices are estimates checked on 8 Dec 2026; confirm in the shop. Both controllers are Maker Feather boards the team already owns, so no ESP32 needs to be bought.
 
-**Buy these from a physical shop if you can.** With the deadline on 3 Jan, online delivery (3–7 days) may arrive too late for calibration. The three water-level strips matter most. If the buzzer is a 3-pin module, the transistors and 1 kΩ resistors are not needed.
+If the buzzer is a 3-pin module, the transistors and 1 kΩ resistors are not needed.
 
 If ADC readings are noisy, add a 100 nF capacitor from each analog signal pin to GND.
 

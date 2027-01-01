@@ -1,6 +1,15 @@
 # KepalaAir – Handover and Work Split
 
-Last updated: 31 Dec 2026. Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+Last updated: 1 Jan 2027, 9:30 pm (MY time). Read this first if you are picking up the project. Then read `README.md`, `docs/architecture.md` and `docs/mqtt_protocol.md`, in that order.
+
+## What changed on 1 Jan
+
+- **Both boards are wired and passed their bench tests.** This is the first time our code ran on real hardware. Readings are in `docs/test_results.md` section 0.
+- **Bug found and fixed in the surge detector.** Dry strips read about 45 mV, and the old code took that as water on WL2, so it showed WATCH when everything was dry. Now a strip under 0.4 cm counts as dry, and WL2 only counts when WL1 is at least 1.5 cm deep. NORMAL when dry is confirmed on the real board.
+- **Steadier readings.** Each sample is now the average of 20 quick readings. In still water the reading moves by about 10 mV instead of about 150 mV.
+- **First real calibration table** for WL1 and WL2 in `calibration.h`. It is **provisional**: the depths were not labelled when the readings were taken, so cm values can be off by 1 cm or more.
+- **The river model uses a round clear tub.** It looks wider than the planned 12 cm, so the surge needs more water. Amounts by width are in `docs/hardware.md` §5.5.
+- **Mosquitto setup fixed.** On Ubuntu 24.04 the broker refused to start with our old `kepalaair.conf` ("Duplicate persistence_location"). The corrected file was started on Ubuntu 24.04 with TLS, and a wrong password was refused.
 
 ## What changed on 31 Dec
 
@@ -29,28 +38,31 @@ Last updated: 31 Dec 2026. Read this first if you are picking up the project. Th
 | Area | State | Verified how |
 |---|---|---|
 | Architecture, protocol, hardware docs and diagrams | Done | Reviewed |
-| Cloud: ingest, hazard engine, MongoDB store, Flask API, SSE | Done | 29 pytest tests pass |
-| Mosquitto with TLS, passwords and ACL | Done | End-to-end run on a real broker: EVACUATE in about 7 ms, ACL denies `upstream` → `alert` |
-| Dashboard | Done | Run against the simulator |
+| Cloud code: ingest, hazard engine, MongoDB store, Flask API, SSE | Done, **not on the VM yet** | 32 pytest tests pass; 9 detector vectors match between Python and C++ |
+| Mosquitto with TLS, passwords and ACL | Done, **not on the VM yet** | Config started on Ubuntu 24.04 (1 Jan); earlier end-to-end run: EVACUATE in about 7 ms |
+| Dashboard | Done, **not on the VM yet** | Run against the simulator |
 | Simulator (`tools/simulate.py`) | Done | Interactive and `--auto` modes |
-| Upstream and downstream firmware | **Compiles, not yet run on a board** | Both built for the Maker Feather on 27 Dec with placeholder `secrets.h`; the detector is checked against the shared vectors |
-| Wiring guide for both nodes | Done | Signal wires checked against `config.h` and the Cytron pinout; not yet built on real parts |
-| River model (simple jar version) | **Planned, not built** | Checked by simulation with the detection code; needs a round food jar, books, a food tray, a sponge, a 15 cm ruler and tape or hot glue |
-| Parts | **Bought:** S9013. **In the cart:** 470 µF 50 V capacitor. **Still to confirm:** 3 water-level strips, 1 kΩ resistors | List in `docs/hardware.md` §6 |
-| GCP VM deployment | **Not done** (no update since 8 Dec) | `docs/deployment.md` + `cloud/deploy/setup_vm.sh` are ready |
-| Hardware build, calibration, validation runs | **Not done.** The upstream board, rain sensor and RTC can be wired now | Templates are in `docs/calibration.md` and `docs/test_results.md` |
-| Report | Outline done; the team report doc has every heading in place (cover with GitHub link, numbered sections 1–9 with all subsections, unnumbered References and Appendices). No body text yet | `docs/report_outline.md` says what goes under each heading |
-| Video | **On hold by team decision** until the hardware works and the report is drafted | Script and shot list will be written then |
+| Upstream board | **Wired and bench-tested** (1 Jan) | Dry = NORMAL; WL1, WL2, rain and clock respond. Clock not set yet |
+| Downstream board | **Wired and bench-tested** (1 Jan) | 3 LEDs, siren, servo flag, MANUAL button and WL3 all work |
+| Strip calibration | **Provisional** | One set of dips, depths not labelled |
+| Wi-Fi and MQTT on the boards | **Not done** | Both boards have only run the bench test code, with no Wi-Fi |
+| River model | **In progress** | Sensors wrapped and fixed to the ruler, hole position marked. Tub width still to be measured |
+| Jar tests (splash, slow pour, fast pour) | **Not done** | Steps in `docs/calibration.md` §2 |
+| GCP VM and online dashboard | **Not done. This is the next job** | `docs/deployment.md` |
+| Full test: surge → siren → dashboard, and lead time | **Not done** | Needs the VM and both boards on Wi-Fi |
+| Report | **Headings only.** Checked 1 Jan: the team report doc has the cover and every heading, but no body text, abstract or references yet | `docs/report_outline.md` says what goes under each heading |
+| Video | **Not started** | Needs the full test to work first |
 
 ## Next actions (in order)
 
-1. **Buy the three water-level strips and small parts** from a physical shop, by 31 Dec. The river model uses things from home. Everything else waits for the strips.
-2. **Create the GCP VM** with `docs/deployment.md`. Choose **Ubuntu 24.04 LTS**, not the 26.04 image from Lab 5, because `setup_vm.sh` installs MongoDB for 24.04. Use port 8883 (TLS), not Lab 5's open port 1883. Then point `tools/simulate.py` at it.
-3. **Wire upstream** (board, rain, RTC) from `docs/wiring_guide.pdf`, create `secrets.h`, flash it and check the serial monitor.
-4. Wire downstream, flash it, and connect both boards to the VM.
-5. Write report sections 2, 3 and 4 in parallel. The design is fixed.
+1. **Create the GCP VM and get the dashboard online** with `docs/deployment.md`. Test it with the simulator, which pretends to be both boards.
+2. **Put both boards on Wi-Fi:** fill in `secrets.h` (Wi-Fi, VM address, MQTT password, `ca.crt`), then upload the full code. Use a 2.4 GHz phone hotspot.
+3. **Finish the model and do the jar tests.** Measure the tub's inside width first, because it decides how much water to pour.
+4. **Full test:** fast pour → siren and flag → dashboard shows EVACUATE → ACK → ALL-CLEAR. Save the lead time of every run.
+5. **Film the demo** while it works, then edit and upload.
+6. **Write the report.** Sections 2, 3, 4, 6 and 8 do not depend on test results, so start them now.
 
-**Most urgent risk:** time. There are 4 days left (from 30 Dec), and the strips, the VM, calibration and the video are all still open.
+**Most urgent risk:** time. The VM, the jar tests, the full test, the video and the report all have to fit into about two days.
 
 ## 2. Work split
 
@@ -79,21 +91,20 @@ These roles were confirmed on 27 Dec. **One person owns each half end to end.**
 | SDG 11 impact and innovation | 10 | Report sections 6 and 8 | A |
 | Video | 20 | The YouTube demo | B leads, A scripts |
 
-## 3. Timeline to 3 Jan 2027 (revised 27 Dec)
+## 3. Timeline to 3 Jan 2027 (revised 1 Jan)
 
-This replaces the 8 Dec timeline, whose hardware dates have passed. Take photos and short clips while building, so the report and video have footage.
+This replaces the 27 Dec timeline. It is a proposal, so change it to fit both members.
 
-| Date | Member A | Member B | Joint checkpoint |
+| When | Member A | Member B | Joint checkpoint |
 |---|---|---|---|
-| 28 Dec | Create the VM, run `setup_vm.sh`, simulator → online dashboard; start report sections 2 and 4 | Buy the parts; wire and flash the upstream board, rain sensor and RTC | Dashboard online; upstream board running |
-| 29 Dec | Help with TLS and broker problems; continue sections 2 and 4 | Add WL1 and WL2; wire and flash the downstream node | Bench surge → siren → dashboard → ACK → ALL-CLEAR |
-| 30 Dec | Fit calibration, graphs; sections 5, 6, 8 | Build the river model from `docs/simple_model.pdf`; calibrate the strips; draft section 3 | Thresholds frozen in `config.h` |
-| 31 Dec | Process validation CSVs, statistics; cloud failure tests; video script | Validation runs (aim for ≥10 surges and ≥5 of each false-alarm type); physical failure tests; film the demo | `docs/test_results.md` complete |
-| 1 Jan | Assemble the full report; record the dashboard | Edit and upload the video (unlisted); section 7 | Report draft and video link ready |
-| 2 Jan | Proofread; check every link in a private window | Same | Push the final repo, tag `v1.0.0` |
-| 3 Jan | **Submit the PDF on eLEARN@USM by midday**, well before the 11:59 pm deadline | | |
+| 1 Jan, night | Create the VM, run `setup_vm.sh`, simulator → online dashboard | Finish the tub: make the hole, water-only test | Dashboard online |
+| 2 Jan, morning | Put both boards on Wi-Fi, check them on the dashboard | Jar tests: splash, slow pour, fast pour | Both boards show ONLINE |
+| 2 Jan, afternoon | Record the dashboard, save the run data | Surge runs and false-alarm runs; film the demo | `docs/test_results.md` filled in with real numbers |
+| 2 Jan, night | Report sections 2, 4, 5, 6 and 8 | Report sections 3 and 7; edit and upload the video (unlisted) | Full draft and video link |
+| 3 Jan, morning | Proofread, check every link in a private window, push the final repo, tag `v1.0.0` | Same | Final PDF |
+| 3 Jan, midday | **Submit on eLEARN@USM**, well before the 11:59 pm deadline | | |
 
-If time runs short, cut the number of validation runs before cutting the report or the video, and report the real number of runs.
+If time runs short, cut the number of test runs before cutting the report or the video, and report the real number of runs.
 
 ## 4. How to continue working
 
@@ -101,7 +112,8 @@ If time runs short, cut the number of validation runs before cutting the report 
 - **Never commit** `secrets.h`, `.env` or the certificate private keys. They are in `.gitignore`. Keep checking `git status` before every commit.
 - **Run the tests** before pushing cloud changes: `cd cloud && PYTHONPATH=. python -m pytest -q ../tests`.
 - **Data:** calibration CSVs go in `experiments/calibration/`, final result CSVs in `experiments/validation/`. Naming rules are in `experiments/README.md`.
-- **Changing thresholds:** edit `firmware/upstream/include/config.h`, then regenerate the vectors (`tools/make_vectors.py`) so the Python and C++ checks still agree.
+- **Bench test without Wi-Fi:** `pio run -e bench -t upload` in `firmware/upstream` prints every reading to the serial monitor.
+- **Changing thresholds:** edit `firmware/upstream/include/config.h` and `DetectorParams` in `cloud/kepalaair/riserate.py` to the same values, then regenerate the vectors (`tools/make_vectors.py`) so the Python and C++ checks still agree.
 - **If you get stuck on the protocol:** `docs/mqtt_protocol.md` is the source of truth. The code follows it, not the other way round.
 
 ## 5. Open decisions
